@@ -1,0 +1,111 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel administrativo | TESTE VEÍCULOS</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="logo">TESTE <span>VEÍCULOS</span></div>
+        <nav>
+            <a href="index.html">Ver site</a>
+            <a href="index.html#estoque">Ver estoque</a>
+        </nav>
+    </header>
+
+    <main class="admin-container">
+        <div class="admin-topo">
+            <div>
+                <h1>Painel administrativo</h1>
+                <p>Gerencie os veículos anunciados no seu site.</p>
+            </div>
+            <a href="index.html" class="botao">Voltar ao site</a>
+        </div>
+
+        <section class="admin-formulario">
+            <h2 id="titulo-formulario">Cadastrar veículo</h2>
+
+            <form id="form-veiculo">
+                <input type="hidden" id="indice-edicao">
+
+                <div class="admin-grid">
+                    <div class="campo">
+                        <label for="admin-marca">Marca</label>
+                        <input type="text" id="admin-marca" placeholder="Ex.: Volkswagen" required>
+                    </div>
+
+                    <div class="campo">
+                        <label for="admin-modelo">Modelo</label>
+                        <input type="text" id="admin-modelo" placeholder="Ex.: Golf GTI" required>
+                    </div>
+
+                    <div class="campo">
+                        <label for="admin-ano">Ano</label>
+                        <input type="number" id="admin-ano" min="1900" max="2100" placeholder="2025" required>
+                    </div>
+
+                    <div class="campo">
+                        <label for="admin-preco">Preço (R$)</label>
+                        <input type="number" id="admin-preco" min="1" step="0.01" placeholder="89900" required>
+                    </div>
+
+                    <div class="campo campo-completo">
+                        <label for="admin-arquivo-imagem">Foto do veículo</label>
+
+                        <label for="admin-arquivo-imagem" class="botao botao-foto">
+                            <span>📷 Selecionar foto do computador</span>
+                        </label>
+
+                        <input
+                            type="file"
+                            id="admin-arquivo-imagem"
+                            accept="image/*"
+                            class="input-arquivo"
+                        >
+
+                        <small>Escolha uma foto JPG, PNG ou WEBP. Tamanho máximo: 10 MB.</small>
+
+                        <div class="preview-container">
+                            <img id="preview-imagem" alt="Prévia da foto do veículo" hidden>
+                            <p id="texto-preview">Nenhuma foto selecionada.</p>
+                        </div>
+
+                        <label for="admin-imagem">Ou use o endereço de uma foto na internet</label>
+                        <input
+                            type="url"
+                            id="admin-imagem"
+                            placeholder="https://exemplo.com/foto-do-carro.jpg"
+                        >
+                        <small>Se selecionar uma foto do computador, ela terá prioridade sobre a URL.</small>
+                    </div>
+                </div>
+
+                <div class="admin-acoes-form">
+                    <button type="submit" class="botao" id="botao-salvar">Cadastrar veículo</button>
+                    <button type="button" class="botao botao-cancelar" id="cancelar-edicao" hidden>Cancelar edição</button>
+                </div>
+
+                <p id="mensagem-admin" class="mensagem-admin" aria-live="polite"></p>
+            </form>
+        </section>
+
+        <section class="admin-estoque">
+            <div class="admin-estoque-topo">
+                <h2>Veículos cadastrados</h2>
+                <span id="total-veiculos" class="contador-veiculos">0 veículos</span>
+            </div>
+            <div id="admin-lista-veiculos" class="admin-lista-veiculos"></div>
+        </section>
+    </main>
+
+    <footer>
+        <h2>TESTE VEÍCULOS</h2>
+        <p class="copyright">Painel administrativo</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
