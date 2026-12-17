@@ -38,15 +38,12 @@ let carregandoEstoque = false;
 function carregarEstoqueLocal() {
     try {
         const salvo = localStorage.getItem(CHAVE_ESTOQUE);
-
         if (salvo === null) {
             localStorage.setItem(CHAVE_ESTOQUE, JSON.stringify(veiculosIniciais));
             return [...veiculosIniciais];
         }
-
         const dados = JSON.parse(salvo);
         return Array.isArray(dados) ? dados : [...veiculosIniciais];
-
     } catch (erro) {
         console.error("Erro ao carregar estoque local:", erro);
         return [...veiculosIniciais];
@@ -110,12 +107,7 @@ function comprimirImagem(arquivo) {
             const imagem = new Image();
 
             imagem.onload = function () {
-                const escala = Math.min(
-                    1,
-                    1200 / imagem.width,
-                    900 / imagem.height
-                );
-
+                const escala = Math.min(1, 1200 / imagem.width, 900 / imagem.height);
                 const largura = Math.round(imagem.width * escala);
                 const altura = Math.round(imagem.height * escala);
 
@@ -149,10 +141,8 @@ async function carregarBibliotecaSupabase() {
     await new Promise((resolve, reject) => {
         const script = document.createElement("script");
         script.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
-
         script.onload = resolve;
         script.onerror = () => reject(new Error("Não foi possível carregar a biblioteca do Supabase."));
-
         document.head.appendChild(script);
     });
 }
@@ -183,27 +173,22 @@ async function carregarEstoqueOnline() {
         mostrarVeiculos(veiculos);
         carregarDetalhes();
         mostrarEstoqueAdmin();
-
     } catch (erro) {
         console.error("Erro ao carregar estoque online:", erro);
 
         const container = document.getElementById("lista-veiculos");
-
         if (container) {
             container.innerHTML = "<p>Não foi possível carregar os veículos. Atualize a página.</p>";
         }
 
         mostrarMensagem("Erro ao carregar o estoque: " + erro.message, true);
-
     } finally {
         carregandoEstoque = false;
     }
 }
 
 async function enviarImagemStorage(imagem) {
-    if (!imagem.startsWith("data:image/")) {
-        return imagem;
-    }
+    if (!imagem.startsWith("data:image/")) return imagem;
 
     const resposta = await fetch(imagem);
     const arquivo = await resposta.blob();
@@ -234,6 +219,7 @@ async function migrarEstoqueAntigo() {
     }
 
     const botao = document.getElementById("botao-migrar");
+
     if (botao) {
         botao.disabled = true;
         botao.textContent = "Migrando...";
@@ -259,9 +245,7 @@ async function migrarEstoqueAntigo() {
         for (let i = 0; i < estoqueLocal.length; i++) {
             const carro = estoqueLocal[i];
 
-            mostrarMensagem(
-                `Verificando veículo ${i + 1} de ${estoqueLocal.length}...`
-            );
+            mostrarMensagem(`Verificando veículo ${i + 1} de ${estoqueLocal.length}...`);
 
             const { data: existente, error: erroBusca } = await supabaseClient
                 .from("veiculos")
@@ -307,17 +291,14 @@ async function migrarEstoqueAntigo() {
         }
 
         localStorage.setItem(CHAVE_MIGRACAO, "true");
-
         await carregarEstoqueOnline();
 
         mostrarMensagem(
             `Migração concluída! ${migrados} veículo(s) enviado(s) e ${ignorados} já existentes ignorados.`
         );
-
     } catch (erro) {
         console.error("Erro na migração:", erro);
         mostrarMensagem("A migração foi interrompida: " + erro.message, true);
-
     } finally {
         if (botao) {
             botao.disabled = false;
@@ -371,15 +352,84 @@ function mostrarVeiculos(lista) {
 }
 
 function abrirDetalhes(id) {
-    localStorage.setItem("veiculoSelecionado", String(id));
-    window.location.href = "detalhes.html";
+    const url = new URL("detalhes.html", window.location.href);
+    url.searchParams.set("id", String(id));
+    window.location.href = url.href;
+}
+
+function criarLinhaEspecificacao(rotulo, valor) {
+    if (valor === null || valor === undefined || String(valor).trim() === "") {
+        return "";
+    }
+
+    return `
+        <div class="especificacao-item">
+            <span>${escaparHTML(rotulo)}</span>
+            <strong>${escaparHTML(valor)}</strong>
+        </div>
+    `;
+}
+
+function montarEspecificacoes(carro) {
+    const quilometragem = Number(carro.quilometragem);
+    const kmFormatado = Number.isFinite(quilometragem)
+        ? `${quilometragem.toLocaleString("pt-BR")} km`
+        : "";
+
+    const opcionais = Array.isArray(carro.opcionais) ? carro.opcionais : [];
+
+    const listaOpcionais = opcionais.length
+        ? `
+            <div class="detalhe-opcionais">
+                <h3>Opcionais</h3>
+                <ul>
+                    ${opcionais.map(item => `<li>${escaparHTML(item)}</li>`).join("")}
+                </ul>
+            </div>
+        `
+        : "";
+
+    const adicionais = carro.adicionais
+        ? `
+            <div class="detalhe-adicionais">
+                <h3>Adicionais</h3>
+                <p>${escaparHTML(carro.adicionais).replace(/\n/g, "<br>")}</p>
+            </div>
+        `
+        : "";
+
+    return `
+        <section class="detalhe-especificacoes">
+            <h2>Ficha técnica do veículo</h2>
+
+            <div class="especificacoes-grid">
+                ${criarLinhaEspecificacao("Ano de fabricação", carro.ano)}
+                ${criarLinhaEspecificacao("Ano/modelo", carro.ano_modelo)}
+                ${criarLinhaEspecificacao("Quilometragem", kmFormatado)}
+                ${criarLinhaEspecificacao("Placa", carro.placa)}
+                ${criarLinhaEspecificacao("Portas", carro.portas)}
+                ${criarLinhaEspecificacao("Combustível", carro.combustivel)}
+                ${criarLinhaEspecificacao("Cor", carro.cor)}
+                ${criarLinhaEspecificacao("Câmbio", carro.cambio)}
+                ${criarLinhaEspecificacao("Aceita troca", carro.aceita_troca === true ? "Sim" : carro.aceita_troca === false ? "Não" : "")}
+            </div>
+
+            ${listaOpcionais}
+            ${adicionais}
+        </section>
+    `;
 }
 
 function carregarDetalhes() {
     const container = document.getElementById("detalhes-carro");
     if (!container) return;
 
-    const id = Number(localStorage.getItem("veiculoSelecionado"));
+    const parametros = new URLSearchParams(window.location.search);
+    const idUrl = parametros.get("id");
+    const id = idUrl !== null
+        ? Number(idUrl)
+        : Number(localStorage.getItem("veiculoSelecionado"));
+
     const carro = veiculos.find(item => Number(item.id) === id);
 
     if (!carro) {
@@ -387,7 +437,13 @@ function carregarDetalhes() {
         return;
     }
 
-    const mensagem = `Olá! Tenho interesse no veículo ${carro.marca} ${carro.modelo}, ano ${carro.ano}, anunciado por ${formatarPreco(carro.preco)}. Gostaria de fazer uma oferta!`;
+    localStorage.setItem("veiculoSelecionado", String(carro.id));
+
+    const urlAnuncio = new URL("detalhes.html", window.location.href);
+    urlAnuncio.searchParams.set("id", String(carro.id));
+
+    const mensagem = `Olá! Tenho interesse no veículo ${carro.marca} ${carro.modelo}, ano ${carro.ano}, anunciado por ${formatarPreco(carro.preco)}. Gostaria de fazer uma oferta!\n\nVeja o anúncio: ${urlAnuncio.href}`;
+
     const linkWhatsApp = `https://wa.me/${TELEFONE_WHATSAPP}?text=${encodeURIComponent(mensagem)}`;
     const foto = imagemSegura(carro.imagem);
 
@@ -397,7 +453,7 @@ function carregarDetalhes() {
                 <img
                     id="foto-detalhe-veiculo"
                     class="foto-detalhe-ampliavel"
-                    src="${foto}"
+                    src="${escaparHTML(foto)}"
                     alt="${escaparHTML(carro.marca)} ${escaparHTML(carro.modelo)}"
                     title="Clique para visualizar a foto ampliada"
                 >
@@ -416,10 +472,12 @@ function carregarDetalhes() {
             </div>
         </div>
 
+        ${montarEspecificacoes(carro)}
+
         <div id="visualizador-foto" class="visualizador-foto" aria-hidden="true">
             <button type="button" class="visualizador-fechar" id="fechar-visualizador" aria-label="Fechar imagem">×</button>
             <div class="visualizador-area">
-                <img id="imagem-ampliada" src="${foto}" alt="Foto ampliada do veículo">
+                <img id="imagem-ampliada" src="${escaparHTML(foto)}" alt="Foto ampliada do veículo">
             </div>
             <p class="visualizador-instrucao">
                 Clique na região que deseja aproximar. Dê duplo clique para restaurar o tamanho original.
@@ -599,6 +657,7 @@ function limparFormulario() {
     if (!formulario) return;
 
     formulario.reset();
+
     document.getElementById("indice-edicao").value = "";
     document.getElementById("titulo-formulario").textContent = "Cadastrar veículo";
     document.getElementById("botao-salvar").textContent = "Cadastrar veículo";
@@ -607,21 +666,43 @@ function limparFormulario() {
     mostrarPreview("");
 }
 
+function preencherFormulario(carro) {
+    document.getElementById("admin-marca").value = carro.marca || "";
+    document.getElementById("admin-modelo").value = carro.modelo || "";
+    document.getElementById("admin-ano").value = carro.ano || "";
+    document.getElementById("admin-ano-modelo").value = carro.ano_modelo || "";
+    document.getElementById("admin-preco").value = carro.preco || "";
+    document.getElementById("admin-quilometragem").value = carro.quilometragem ?? "";
+    document.getElementById("admin-placa").value = carro.placa || "";
+    document.getElementById("admin-portas").value = carro.portas || "";
+    document.getElementById("admin-combustivel").value = carro.combustivel || "";
+    document.getElementById("admin-cor").value = carro.cor || "";
+    document.getElementById("admin-cambio").value = carro.cambio || "";
+    document.getElementById("admin-aceita-troca").checked = carro.aceita_troca === true;
+    document.getElementById("admin-adicionais").value = carro.adicionais || "";
+
+    const opcionais = Array.isArray(carro.opcionais) ? carro.opcionais : [];
+
+    document.querySelectorAll(".admin-opcional").forEach(checkbox => {
+        checkbox.checked = opcionais.includes(checkbox.value);
+    });
+}
+
 function editarVeiculo(indice) {
     const carro = veiculos[indice];
     if (!carro) return;
 
     document.getElementById("indice-edicao").value = indice;
-    document.getElementById("admin-marca").value = carro.marca;
-    document.getElementById("admin-modelo").value = carro.modelo;
-    document.getElementById("admin-ano").value = carro.ano;
-    document.getElementById("admin-preco").value = carro.preco;
+
+    preencherFormulario(carro);
 
     const campoImagem = document.getElementById("admin-imagem");
     const campoArquivo = document.getElementById("admin-arquivo-imagem");
 
     campoArquivo.value = "";
-    campoImagem.value = carro.imagem.startsWith("data:image/") ? "" : carro.imagem;
+    campoImagem.value = carro.imagem && carro.imagem.startsWith("data:image/")
+        ? ""
+        : carro.imagem || "";
 
     mostrarPreview(imagemSegura(carro.imagem));
 
@@ -689,8 +770,9 @@ async function excluirVeiculo(indice) {
         return;
     }
 
-    const botoesExcluir = document.querySelectorAll("[data-excluir]");
-    botoesExcluir.forEach(botao => botao.disabled = true);
+    document.querySelectorAll("[data-excluir]").forEach(botao => {
+        botao.disabled = true;
+    });
 
     try {
         mostrarMensagem("Excluindo anúncio do estoque...");
@@ -698,7 +780,6 @@ async function excluirVeiculo(indice) {
         let caminhoImagem = null;
         let avisoFoto = "";
 
-        // Identifica se a imagem pertence ao Storage deste projeto.
         if (typeof carro.imagem === "string") {
             try {
                 const endereco = new URL(carro.imagem);
@@ -709,17 +790,15 @@ async function excluirVeiculo(indice) {
                     endereco.hostname === urlSupabase.hostname &&
                     endereco.pathname.includes(marcador)
                 ) {
-                    const caminhoCodificado =
-                        endereco.pathname.split(marcador)[1];
-
-                    caminhoImagem = decodeURIComponent(caminhoCodificado);
+                    caminhoImagem = decodeURIComponent(
+                        endereco.pathname.split(marcador)[1]
+                    );
                 }
             } catch (erro) {
                 console.warn("Não foi possível identificar o caminho da foto:", erro);
             }
         }
 
-        // Tenta remover a foto, mas uma falha aqui NÃO impede excluir o anúncio.
         if (caminhoImagem) {
             const pastaEsperada = `${ADMIN_ID}/`;
 
@@ -732,34 +811,25 @@ async function excluirVeiculo(indice) {
                     if (error) {
                         console.warn("Não foi possível remover a foto do Storage:", error);
                         avisoFoto = " O anúncio foi excluído, mas não foi possível confirmar a remoção da foto no Storage.";
-                    } else {
-                        console.log("Solicitação de remoção da foto concluída.");
                     }
-
                 } catch (erroFoto) {
                     console.warn("Falha ao tentar remover a foto:", erroFoto);
                     avisoFoto = " O anúncio foi excluído, mas ocorreu um problema ao remover a foto.";
                 }
             } else {
-                console.warn("A foto não está na pasta esperada do administrador:", caminhoImagem);
                 avisoFoto = " O anúncio foi excluído; a foto não foi removida porque está em outra pasta.";
             }
         }
 
-        // Exclui o anúncio da tabela, independentemente do resultado da foto.
         const { error: erroBanco } = await supabaseClient
             .from("veiculos")
             .delete()
             .eq("id", carro.id);
 
         if (erroBanco) {
-            throw new Error(
-                "O Supabase recusou a exclusão do anúncio: " +
-                erroBanco.message
-            );
+            throw new Error("O Supabase recusou a exclusão do anúncio: " + erroBanco.message);
         }
 
-        // Confere se o anúncio realmente deixou de existir.
         const { data: cadastroRestante, error: erroVerificacao } =
             await supabaseClient
                 .from("veiculos")
@@ -768,19 +838,13 @@ async function excluirVeiculo(indice) {
                 .maybeSingle();
 
         if (erroVerificacao) {
-            throw new Error(
-                "A exclusão foi solicitada, mas não foi possível confirmar o resultado: " +
-                erroVerificacao.message
-            );
+            throw new Error("Não foi possível confirmar a exclusão: " + erroVerificacao.message);
         }
 
         if (cadastroRestante) {
-            throw new Error(
-                "O anúncio continua no banco de dados. Verifique a política de exclusão da tabela veiculos."
-            );
+            throw new Error("O anúncio continua no banco de dados. Verifique a política de exclusão.");
         }
 
-        // Atualiza a lista na tela.
         veiculos = veiculos.filter(item => String(item.id) !== String(carro.id));
 
         mostrarVeiculos(veiculos);
@@ -791,18 +855,10 @@ async function excluirVeiculo(indice) {
         mostrarMensagem(
             `Anúncio ${carro.marca} ${carro.modelo} excluído com sucesso!${avisoFoto}`
         );
-
     } catch (erro) {
         console.error("Erro ao excluir veículo:", erro);
-
-        mostrarMensagem(
-            "Não foi possível excluir o anúncio: " + erro.message,
-            true
-        );
-
-        // Atualiza a lista com o estado real do banco.
+        mostrarMensagem("Não foi possível excluir o anúncio: " + erro.message, true);
         await carregarEstoqueOnline();
-
     } finally {
         document.querySelectorAll("[data-excluir]").forEach(botao => {
             botao.disabled = false;
@@ -818,7 +874,26 @@ async function salvarFormulario(evento) {
     const marca = document.getElementById("admin-marca").value.trim();
     const modelo = document.getElementById("admin-modelo").value.trim();
     const ano = Number(document.getElementById("admin-ano").value);
+    const anoModeloCampo = document.getElementById("admin-ano-modelo").value;
+    const anoModelo = anoModeloCampo ? Number(anoModeloCampo) : null;
     const preco = Number(document.getElementById("admin-preco").value);
+
+    const kmCampo = document.getElementById("admin-quilometragem").value;
+    const quilometragem = kmCampo === "" ? null : Number(kmCampo);
+
+    const placa = document.getElementById("admin-placa").value.trim();
+    const portasCampo = document.getElementById("admin-portas").value;
+    const portas = portasCampo === "" ? null : Number(portasCampo);
+
+    const combustivel = document.getElementById("admin-combustivel").value;
+    const cor = document.getElementById("admin-cor").value.trim();
+    const cambio = document.getElementById("admin-cambio").value;
+    const aceitaTroca = document.getElementById("admin-aceita-troca").checked;
+    const adicionais = document.getElementById("admin-adicionais").value.trim();
+
+    const opcionais = Array.from(
+        document.querySelectorAll(".admin-opcional:checked")
+    ).map(checkbox => checkbox.value);
 
     const imagemOriginal = document.getElementById("admin-imagem").value.trim();
     const arquivo = document.getElementById("admin-arquivo-imagem").files[0];
@@ -837,7 +912,36 @@ async function salvarFormulario(evento) {
         return;
     }
 
-    if (arquivo && (!arquivo.type.startsWith("image/") || arquivo.size > 10 * 1024 * 1024)) {
+    if (anoModelo !== null && (
+        !Number.isInteger(anoModelo) ||
+        anoModelo < 1900 ||
+        anoModelo > 2100
+    )) {
+        mostrarMensagem("Informe um ano/modelo válido.", true);
+        return;
+    }
+
+    if (quilometragem !== null && (
+        !Number.isFinite(quilometragem) ||
+        quilometragem < 0
+    )) {
+        mostrarMensagem("Informe uma quilometragem válida.", true);
+        return;
+    }
+
+    if (portas !== null && (
+        !Number.isInteger(portas) ||
+        portas < 2 ||
+        portas > 6
+    )) {
+        mostrarMensagem("Informe um número de portas válido.", true);
+        return;
+    }
+
+    if (arquivo && (
+        !arquivo.type.startsWith("image/") ||
+        arquivo.size > 10 * 1024 * 1024
+    )) {
         mostrarMensagem("Selecione uma imagem válida de até 10 MB.", true);
         return;
     }
@@ -851,14 +955,12 @@ async function salvarFormulario(evento) {
         if (arquivo) {
             imagem = await comprimirImagem(arquivo);
             imagem = await enviarImagemStorage(imagem);
-
         } else if (imagemOriginal) {
             imagem = imagemSegura(imagemOriginal);
 
             if (!imagem) {
                 throw new Error("Informe uma URL de imagem HTTP ou HTTPS válida.");
             }
-
         } else if (indice !== "" && veiculos[Number(indice)]) {
             imagem = veiculos[Number(indice)].imagem;
         }
@@ -871,7 +973,17 @@ async function salvarFormulario(evento) {
             marca,
             modelo,
             ano,
+            ano_modelo: anoModelo,
             preco,
+            quilometragem,
+            placa: placa || null,
+            portas,
+            combustivel: combustivel || null,
+            cor: cor || null,
+            cambio: cambio || null,
+            aceita_troca: aceitaTroca,
+            opcionais,
+            adicionais: adicionais || null,
             imagem,
             user_id: usuarioAtual.id
         };
@@ -903,11 +1015,9 @@ async function salvarFormulario(evento) {
                 ? "Veículo cadastrado com sucesso!"
                 : "Veículo atualizado com sucesso!"
         );
-
     } catch (erro) {
         console.error(erro);
         mostrarMensagem(erro.message || "Não foi possível salvar o veículo.", true);
-
     } finally {
         botaoSalvar.disabled = false;
         botaoSalvar.textContent =
@@ -1095,7 +1205,6 @@ function criarInterfaceLogin() {
 
             usuarioAtual = data.user;
             await liberarPainelAdmin();
-
         } catch (erro) {
             mensagem.textContent = erro.message;
         } finally {
@@ -1165,7 +1274,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         } else {
             await carregarEstoqueOnline();
         }
-
     } catch (erro) {
         console.error(erro);
 
