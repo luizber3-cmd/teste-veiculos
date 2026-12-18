@@ -1,453 +1,352 @@
+```javascript
+    <div class="detalhe-principal">
+        <div class="detalhe-imagem-container">
+            <img
+                id="imagem-detalhe"
+                class="imagem-detalhe"
+                src="${foto}"
+                alt="${escaparHTML(carro.marca)} ${escaparHTML(carro.modelo)}"
+            >
+        </div>
 
-const CHAVE_ESTOQUE = "testeVeiculosEstoque";
-const CHAVE_MIGRACAO = "testeVeiculosMigracaoConcluida";
+        <div class="detalhe-informacoes">
+            <h1>${escaparHTML(carro.marca)} ${escaparHTML(carro.modelo)}</h1>
+            <p class="detalhe-ano">Ano: ${Number(carro.ano)}</p>
+            <p class="detalhe-preco">${formatarPreco(carro.preco)}</p>
+            ${carro.descricao ? `<p class="detalhe-descricao">${escaparHTML(carro.descricao).replace(/\n/g, "<br>")}</p>` : ""}
+            <a class="botao-whatsapp" href="${linkWhatsApp}" target="_blank" rel="noopener noreferrer">
+                Fazer oferta pelo WhatsApp
+            </a>
+        </div>
+    </div>
 
-const SUPABASE_URL = "https://zinhjxabrvotualdjmet.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_kXCHpEewCqi5wMfvSL-qHw_B-tx-8hx";
-const ADMIN_ID = "074420af-704c-4d51-a5cd-00e2dfb3b8b4";
-const TELEFONE_WHATSAPP = "5551981832658";
+    ${montarEspecificacoes(carro)}
+    `;
 
-const veiculosIniciais = [
-    { marca: "Volkswagen", modelo: "Polo TSI", ano: 2025, preco: 109900, imagem: "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=900&q=80" },
-    { marca: "Fiat", modelo: "Argo Drive", ano: 2025, preco: 82900, imagem: "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=900&q=80" },
-    { marca: "Chevrolet", modelo: "Onix Premier", ano: 2025, preco: 99900, imagem: "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=900&q=80" },
-    { marca: "BYD", modelo: "Dolphin Mini", ano: 2025, preco: 119800, imagem: "https://images.unsplash.com/photo-1593941707882-a5bba14938c7?auto=format&fit=crop&w=900&q=80" },
-    { marca: "Hyundai", modelo: "HB20 Comfort", ano: 2025, preco: 89900, imagem: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=900&q=80" },
-    { marca: "Toyota", modelo: "Corolla XEi", ano: 2024, preco: 149900, imagem: "https://images.unsplash.com/photo-1493238792000-8113da705763?auto=format&fit=crop&w=900&q=80" },
-    { marca: "Jeep", modelo: "Renegade Longitude", ano: 2025, preco: 139900, imagem: "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=900&q=80" },
-    { marca: "Honda", modelo: "HR-V EXL", ano: 2025, preco: 169900, imagem: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=900&q=80" },
-    { marca: "Renault", modelo: "Kwid Zen", ano: 2025, preco: 72900, imagem: "https://images.unsplash.com/photo-1504215680853-026ed2a45def?auto=format&fit=crop&w=900&q=80" },
-    { marca: "GWM", modelo: "Haval H6", ano: 2025, preco: 199900, imagem: "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=900&q=80" },
-    { marca: "Caoa Chery", modelo: "Tiggo 7", ano: 2025, preco: 149900, imagem: "https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=900&q=80" },
-    { marca: "Nissan", modelo: "Kicks Advance", ano: 2025, preco: 139900, imagem: "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=900&q=80" },
-    { marca: "Omoda Jaecoo", modelo: "Jaecoo 7", ano: 2025, preco: 189900, imagem: "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=900&q=80" },
-    { marca: "Geely", modelo: "EX2", ano: 2025, preco: 119900, imagem: "https://images.unsplash.com/photo-1504215680853-026ed2a45def?auto=format&fit=crop&w=900&q=80" },
-    { marca: "Citroën", modelo: "C3 Feel", ano: 2025, preco: 79900, imagem: "https://images.unsplash.com/photo-1503736334956-4f8f5834a0f8?auto=format&fit=crop&w=900&q=80" },
-    { marca: "GAC", modelo: "GS3", ano: 2025, preco: 139900, imagem: "https://images.unsplash.com/photo-1503736334956-4f8f5834a0f8?auto=format&fit=crop&w=900&q=80" },
-    { marca: "BMW", modelo: "320i Sport", ano: 2024, preco: 259900, imagem: "https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=900&q=80" },
-    { marca: "Peugeot", modelo: "208 Allure", ano: 2025, preco: 99900, imagem: "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=900&q=80" },
-    { marca: "Caoa Changan", modelo: "UNI-T", ano: 2025, preco: 159900, imagem: "https://images.unsplash.com/photo-1489824904134-891ab64532f1?auto=format&fit=crop&w=900&q=80" },
-    { marca: "Leapmotor", modelo: "C10", ano: 2025, preco: 189900, imagem: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=900&q=80" }
-];
+    configurarZoomImagem();
+}
 
-let supabaseClient = null;
-let usuarioAtual = null;
-let veiculos = [];
-let carregandoEstoque = false;
+function configurarZoomImagem() {
+    const imagem = document.getElementById("imagem-detalhe");
+    if (!imagem) return;
 
-function carregarEstoqueLocal() {
-    try {
-        const salvo = localStorage.getItem(CHAVE_ESTOQUE);
-        if (salvo === null) {
-            localStorage.setItem(CHAVE_ESTOQUE, JSON.stringify(veiculosIniciais));
-            return [...veiculosIniciais];
+    let ampliada = false;
+
+    imagem.style.cursor = "zoom-in";
+    imagem.style.transition = "transform 0.2s ease";
+    imagem.style.transformOrigin = "center center";
+
+    imagem.addEventListener("click", evento => {
+        if (ampliada) {
+            imagem.style.transform = "scale(1)";
+            imagem.style.transformOrigin = "center center";
+            imagem.style.cursor = "zoom-in";
+            ampliada = false;
+            return;
         }
-        const dados = JSON.parse(salvo);
-        return Array.isArray(dados) ? dados : [...veiculosIniciais];
-    } catch (erro) {
-        console.error("Erro ao carregar estoque local:", erro);
-        return [...veiculosIniciais];
-    }
-}
 
-function salvarEstoqueLocal(lista) {
-    localStorage.setItem(CHAVE_ESTOQUE, JSON.stringify(lista));
-}
+        const retangulo = imagem.getBoundingClientRect();
+        const x = ((evento.clientX - retangulo.left) / retangulo.width) * 100;
+        const y = ((evento.clientY - retangulo.top) / retangulo.height) * 100;
 
-function formatarPreco(valor) {
-    return Number(valor).toLocaleString("pt-BR", {
-        style: "currency",
-        currency: "BRL",
-        maximumFractionDigits: 2
+        imagem.style.transformOrigin = `${x}% ${y}%`;
+        imagem.style.transform = "scale(2)";
+        imagem.style.cursor = "zoom-out";
+        ampliada = true;
+    });
+
+    imagem.addEventListener("dblclick", evento => {
+        evento.preventDefault();
+        imagem.style.transform = "scale(1)";
+        imagem.style.transformOrigin = "center center";
+        imagem.style.cursor = "zoom-in";
+        ampliada = false;
     });
 }
 
-function escaparHTML(valor) {
-    return String(valor ?? "").replace(/[&<>"']/g, caractere => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-    })[caractere]);
+function mostrarMensagem(texto, erro = false) {
+    const elemento = document.getElementById("mensagem-admin");
+    if (!elemento) return;
+
+    elemento.textContent = texto;
+    elemento.style.color = erro ? "#ff6b6b" : "#2ecc71";
 }
 
-function imagemSegura(url) {
-    if (typeof url !== "string") return "";
-
-    if (/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(url)) {
-        return url;
-    }
-
-    try {
-        const endereco = new URL(url);
-        return endereco.protocol === "https:" || endereco.protocol === "http:"
-            ? endereco.href
-            : "";
-    } catch {
-        return "";
-    }
-}
-
-function gerarUUID() {
-    if (crypto.randomUUID) return crypto.randomUUID();
-
-    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, caractere => {
-        const aleatorio = Math.random() * 16 | 0;
-        const valor = caractere === "x" ? aleatorio : (aleatorio & 3 | 8);
-        return valor.toString(16);
-    });
-}
-
-function comprimirImagem(arquivo) {
-    return new Promise((resolve, reject) => {
-        const leitor = new FileReader();
-
-        leitor.onload = function () {
-            const imagem = new Image();
-
-            imagem.onload = function () {
-                const escala = Math.min(1, 1200 / imagem.width, 900 / imagem.height);
-                const largura = Math.round(imagem.width * escala);
-                const altura = Math.round(imagem.height * escala);
-
-                const canvas = document.createElement("canvas");
-                canvas.width = largura;
-                canvas.height = altura;
-
-                const contexto = canvas.getContext("2d");
-
-                if (!contexto) {
-                    reject(new Error("Não foi possível processar a foto."));
-                    return;
-                }
-
-                contexto.drawImage(imagem, 0, 0, largura, altura);
-                resolve(canvas.toDataURL("image/jpeg", 0.72));
-            };
-
-            imagem.onerror = () => reject(new Error("Não foi possível abrir essa imagem."));
-            imagem.src = leitor.result;
-        };
-
-        leitor.onerror = () => reject(new Error("Erro ao ler o arquivo."));
-        leitor.readAsDataURL(arquivo);
-    });
-}
-
-async function carregarBibliotecaSupabase() {
-    if (window.supabase) return;
-
-    await new Promise((resolve, reject) => {
-        const script = document.createElement("script");
-        script.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
-        script.onload = resolve;
-        script.onerror = () => reject(new Error("Não foi possível carregar a biblioteca do Supabase."));
-        document.head.appendChild(script);
-    });
-}
-
-async function iniciarSupabase() {
-    await carregarBibliotecaSupabase();
-
-    supabaseClient = window.supabase.createClient(
-        SUPABASE_URL,
-        SUPABASE_ANON_KEY
-    );
-}
-
-async function carregarEstoqueOnline() {
-    if (carregandoEstoque) return;
-    carregandoEstoque = true;
-
-    try {
-        const { data, error } = await supabaseClient
-            .from("veiculos")
-            .select("*")
-            .order("id", { ascending: true });
-
-        if (error) throw error;
-
-        veiculos = data || [];
-
-        mostrarVeiculos(veiculos);
-        carregarDetalhes();
-        mostrarEstoqueAdmin();
-    } catch (erro) {
-        console.error("Erro ao carregar estoque online:", erro);
-
-        const container = document.getElementById("lista-veiculos");
-        if (container) {
-            container.innerHTML = "<p>Não foi possível carregar os veículos. Atualize a página.</p>";
-        }
-
-        mostrarMensagem("Erro ao carregar o estoque: " + erro.message, true);
-    } finally {
-        carregandoEstoque = false;
-    }
-}
-
-async function enviarImagemStorage(imagem) {
-    if (!imagem.startsWith("data:image/")) return imagem;
-
-    const resposta = await fetch(imagem);
-    const arquivo = await resposta.blob();
-
-    const nomeArquivo = `${gerarUUID()}.jpg`;
-    const caminho = `${usuarioAtual.id}/${nomeArquivo}`;
-
-    const { error } = await supabaseClient.storage
-        .from("veiculos")
-        .upload(caminho, arquivo, {
-            contentType: "image/jpeg",
-            upsert: false
-        });
-
-    if (error) throw error;
-
-    const { data } = supabaseClient.storage
-        .from("veiculos")
-        .getPublicUrl(caminho);
-
-    return data.publicUrl;
-}
-
-async function migrarEstoqueAntigo() {
-    if (!usuarioAtual || usuarioAtual.id !== ADMIN_ID) {
-        mostrarMensagem("Somente o administrador pode realizar a migração.", true);
-        return;
-    }
-
-    const botao = document.getElementById("botao-migrar");
-
-    if (botao) {
-        botao.disabled = true;
-        botao.textContent = "Migrando...";
-    }
-
-    try {
-        let estoqueLocal = carregarEstoqueLocal();
-        let alterado = false;
-
-        estoqueLocal = estoqueLocal.map(carro => {
-            if (!carro._chaveMigracao) {
-                carro._chaveMigracao = gerarUUID();
-                alterado = true;
-            }
-            return carro;
-        });
-
-        if (alterado) salvarEstoqueLocal(estoqueLocal);
-
-        let migrados = 0;
-        let ignorados = 0;
-
-        for (let i = 0; i < estoqueLocal.length; i++) {
-            const carro = estoqueLocal[i];
-
-            mostrarMensagem(`Verificando veículo ${i + 1} de ${estoqueLocal.length}...`);
-
-            const { data: existente, error: erroBusca } = await supabaseClient
-                .from("veiculos")
-                .select("id")
-                .eq("chave_migracao", carro._chaveMigracao)
-                .maybeSingle();
-
-            if (erroBusca) throw erroBusca;
-
-            if (existente) {
-                ignorados++;
-                continue;
-            }
-
-            let imagem = imagemSegura(carro.imagem);
-
-            if (!imagem) {
-                throw new Error(`A foto do veículo ${carro.marca} ${carro.modelo} é inválida.`);
-            }
-
-            if (imagem.startsWith("data:image/")) {
-                imagem = await enviarImagemStorage(imagem);
-            }
-
-            const novoRegistro = {
-                marca: carro.marca,
-                modelo: carro.modelo,
-                ano: Number(carro.ano),
-                preco: Number(carro.preco),
-                imagem,
-                descricao: carro.descricao || "",
-                user_id: usuarioAtual.id,
-                chave_migracao: carro._chaveMigracao
-            };
-
-            const { error: erroInsercao } = await supabaseClient
-                .from("veiculos")
-                .insert(novoRegistro);
-
-            if (erroInsercao) throw erroInsercao;
-
-            migrados++;
-        }
-
-        localStorage.setItem(CHAVE_MIGRACAO, "true");
-        await carregarEstoqueOnline();
-
-        mostrarMensagem(
-            `Migração concluída! ${migrados} veículo(s) enviado(s) e ${ignorados} já existentes ignorados.`
-        );
-    } catch (erro) {
-        console.error("Erro na migração:", erro);
-        mostrarMensagem("A migração foi interrompida: " + erro.message, true);
-    } finally {
-        if (botao) {
-            botao.disabled = false;
-            botao.textContent = "Migrar estoque deste navegador para o Supabase";
-        }
-    }
-}
-
-function mostrarVeiculos(lista) {
-    const container = document.getElementById("lista-veiculos");
-    const mensagem = document.getElementById("nenhum-veiculo");
-
+function mostrarEstoqueAdmin() {
+    const container = document.getElementById("lista-admin");
     if (!container) return;
 
     container.innerHTML = "";
 
-    if (mensagem) mensagem.hidden = lista.length > 0;
-
-    lista.forEach(carro => {
-        const card = document.createElement("article");
-        card.className = "card-veiculo";
-
-        const imagem = document.createElement("img");
-        imagem.src = imagemSegura(carro.imagem);
-        imagem.alt = `${carro.marca} ${carro.modelo}`;
-        imagem.loading = "lazy";
-
-        imagem.onerror = function () {
-            this.onerror = null;
-            this.src = "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=900&q=80";
-        };
-
-        const conteudo = document.createElement("div");
-        conteudo.className = "card-conteudo";
-
-        conteudo.innerHTML = `
-            <h3>${escaparHTML(carro.marca)} ${escaparHTML(carro.modelo)}</h3>
-            <p>Ano: ${Number(carro.ano)}</p>
-            <p class="preco">${formatarPreco(carro.preco)}</p>
-        `;
-
-        const botao = document.createElement("button");
-        botao.className = "botao";
-        botao.textContent = "Ver detalhes";
-        botao.addEventListener("click", () => abrirDetalhes(carro.id));
-
-        conteudo.appendChild(botao);
-        card.append(imagem, conteudo);
-        container.appendChild(card);
-    });
-}
-
-function abrirDetalhes(id) {
-    const url = new URL("detalhes.html", window.location.href);
-    url.searchParams.set("id", String(id));
-    window.location.href = url.href;
-}
-
-function criarLinhaEspecificacao(rotulo, valor) {
-    if (valor === null || valor === undefined || String(valor).trim() === "") {
-        return "";
-    }
-
-    return `
-        <div class="especificacao-item">
-            <span>${escaparHTML(rotulo)}</span>
-            <strong>${escaparHTML(valor)}</strong>
-        </div>
-    `;
-}
-
-function montarEspecificacoes(carro) {
-    const quilometragem = Number(carro.quilometragem);
-    const kmFormatado = Number.isFinite(quilometragem)
-        ? `${quilometragem.toLocaleString("pt-BR")} km`
-        : "";
-
-    const opcionais = Array.isArray(carro.opcionais) ? carro.opcionais : [];
-
-    const listaOpcionais = opcionais.length
-        ? `
-            <div class="detalhe-opcionais">
-                <h3>Opcionais</h3>
-                <ul>
-                    ${opcionais.map(item => `<li>${escaparHTML(item)}</li>`).join("")}
-                </ul>
-            </div>
-        `
-        : "";
-
-    const adicionais = carro.adicionais
-        ? `
-            <div class="detalhe-adicionais">
-                <h3>Adicionais</h3>
-                <p>${escaparHTML(carro.adicionais).replace(/\n/g, "<br>")}</p>
-            </div>
-        `
-        : "";
-
-    return `
-        <section class="detalhe-especificacoes">
-            <h2>Ficha técnica do veículo</h2>
-
-            <div class="especificacoes-grid">
-                ${criarLinhaEspecificacao("Ano de fabricação", carro.ano)}
-                ${criarLinhaEspecificacao("Ano/modelo", carro.ano_modelo)}
-                ${criarLinhaEspecificacao("Quilometragem", kmFormatado)}
-                ${criarLinhaEspecificacao("Placa", carro.placa)}
-                ${criarLinhaEspecificacao("Portas", carro.portas)}
-                ${criarLinhaEspecificacao("Combustível", carro.combustivel)}
-                ${criarLinhaEspecificacao("Cor", carro.cor)}
-                ${criarLinhaEspecificacao("Câmbio", carro.cambio)}
-                ${criarLinhaEspecificacao("Aceita troca", carro.aceita_troca === true ? "Sim" : carro.aceita_troca === false ? "Não" : "")}
-            </div>
-
-            ${listaOpcionais}
-            ${adicionais}
-        </section>
-    `;
-}
-
-function carregarDetalhes() {
-    const container = document.getElementById("detalhes-carro");
-    if (!container) return;
-
-    const parametros = new URLSearchParams(window.location.search);
-    const idUrl = parametros.get("id");
-    const id = idUrl !== null
-        ? Number(idUrl)
-        : Number(localStorage.getItem("veiculoSelecionado"));
-
-    const carro = veiculos.find(item => Number(item.id) === id);
-
-    if (!carro) {
-        container.innerHTML = "<p>Veículo não encontrado. Volte ao estoque e escolha outro.</p>";
+    if (veiculos.length === 0) {
+        container.innerHTML = "<p>Nenhum veículo cadastrado.</p>";
         return;
     }
 
-    localStorage.setItem("veiculoSelecionado", String(carro.id));
+    veiculos.forEach(carro => {
+        const item = document.createElement("div");
+        item.className = "item-admin";
 
-    const urlAnuncio = new URL("detalhes.html", window.location.href);
-    urlAnuncio.searchParams.set("id", String(carro.id));
+        item.innerHTML = `
+            <div class="item-admin-info">
+                <strong>${escaparHTML(carro.marca)} ${escaparHTML(carro.modelo)}</strong>
+                <span>${Number(carro.ano)} — ${formatarPreco(carro.preco)}</span>
+            </div>
+        `;
 
-    const mensagem = `Olá! Tenho interesse no veículo ${carro.marca} ${carro.modelo}, ano ${carro.ano}, anunciado por ${formatarPreco(carro.preco)}. Gostaria de fazer uma oferta!\n\nVeja o anúncio: ${urlAnuncio.href}`;
+        const botoes = document.createElement("div");
+        botoes.className = "item-admin-botoes";
 
-    const linkWhatsApp = `https://wa.me/${TELEFONE_WHATSAPP}?text=${encodeURIComponent(mensagem)}`;
-    const foto = imagemSegura(carro.imagem);
+        const editar = document.createElement("button");
+        editar.type = "button";
+        editar.textContent = "Editar";
+        editar.addEventListener("click", () => preencherFormulario(carro));
 
-    container.innerHTML = `
+        const excluir = document.createElement("button");
+        excluir.type = "button";
+        excluir.textContent = "Excluir";
+        excluir.addEventListener("click", () => excluirVeiculo(carro));
+
+        botoes.append(editar, excluir);
+        item.appendChild(botoes);
+        container.appendChild(item);
+    });
+}
+
+function preencherFormulario(carro) {
+    document.getElementById("admin-marca").value = carro.marca || "";
+    document.getElementById("admin-modelo").value = carro.modelo || "";
+    document.getElementById("admin-ano").value = carro.ano || "";
+    document.getElementById("admin-ano-modelo").value = carro.ano_modelo || "";
+    document.getElementById("admin-preco").value = carro.preco || "";
+    document.getElementById("admin-quilometragem").value = carro.quilometragem ?? "";
+    document.getElementById("admin-placa").value = carro.placa || "";
+    document.getElementById("admin-portas").value = carro.portas || "";
+    document.getElementById("admin-combustivel").value = carro.combustivel || "";
+    document.getElementById("admin-cor").value = carro.cor || "";
+    document.getElementById("admin-cambio").value = carro.cambio || "";
+
+    document.getElementById("admin-aceita-troca").value =
+        carro.aceita_troca === true ? "true" : "false";
+
+    document.querySelectorAll(".admin-opcional").forEach(checkbox => {
+        checkbox.checked = Array.isArray(carro.opcionais) &&
+            carro.opcionais.includes(checkbox.value);
+    });
+
+    document.getElementById("admin-adicionais").value = carro.adicionais || "";
+    document.getElementById("admin-descricao").value = carro.descricao || "";
+
+    const campoId = document.getElementById("admin-id");
+    if (campoId) campoId.value = carro.id;
+
+    const preview = document.getElementById("preview-imagem");
+    if (preview) {
+        preview.src = imagemSegura(carro.imagem);
+        preview.style.display = "block";
+    }
+
+    const titulo = document.getElementById("titulo-formulario");
+    if (titulo) titulo.textContent = "Editar veículo";
+
+    const botao = document.getElementById("botao-salvar");
+    if (botao) botao.textContent = "Salvar alterações";
+
+    const formulario = document.getElementById("form-veiculo");
+    if (formulario) formulario.scrollIntoView({ behavior: "smooth" });
+
+    mostrarMensagem("Editando veículo. Faça as alterações e salve.");
+}
+
+function limparFormulario() {
+    const formulario = document.getElementById("form-veiculo");
+    if (formulario) formulario.reset();
+
+    const campoId = document.getElementById("admin-id");
+    if (campoId) campoId.value = "";
+
+    const preview = document.getElementById("preview-imagem");
+    if (preview) {
+        preview.src = "";
+        preview.style.display = "none";
+    }
+
+    const titulo = document.getElementById("titulo-formulario");
+    if (titulo) titulo.textContent = "Cadastrar veículo";
+
+    const botao = document.getElementById("botao-salvar");
+    if (botao) botao.textContent = "Cadastrar veículo";
+
+    mostrarMensagem("");
+}
+
+async function salvarFormulario(evento) {
+    evento.preventDefault();
+
+    if (!usuarioAtual || usuarioAtual.id !== ADMIN_ID) {
+        mostrarMensagem("Sua sessão administrativa não está ativa. Saia e entre novamente no painel.", true);
+        return;
+    }
+
+    const marca = document.getElementById("admin-marca").value.trim();
+    const modelo = document.getElementById("admin-modelo").value.trim();
+    const ano = Number(document.getElementById("admin-ano").value);
+    const anoModelo = Number(document.getElementById("admin-ano-modelo").value);
+    const preco = Number(document.getElementById("admin-preco").value);
+    const quilometragem = Number(document.getElementById("admin-quilometragem").value);
+    const placa = document.getElementById("admin-placa").value.trim();
+    const portas = Number(document.getElementById("admin-portas").value);
+    const combustivel = document.getElementById("admin-combustivel").value;
+    const cor = document.getElementById("admin-cor").value.trim();
+    const cambio = document.getElementById("admin-cambio").value;
+    const aceitaTroca =
+        document.getElementById("admin-aceita-troca").value === "true";
+
+    const opcionais = Array.from(
+        document.querySelectorAll(".admin-opcional:checked")
+    ).map(checkbox => checkbox.value);
+
+    const adicionais = document.getElementById("admin-adicionais").value.trim();
+    const descricao = document.getElementById("admin-descricao").value.trim();
+
+    const campoId = document.getElementById("admin-id");
+    const id = campoId ? campoId.value : "";
+
+    const campoImagem = document.getElementById("admin-imagem");
+    const arquivoImagem = campoImagem?.files?.[0];
+
+    const preview = document.getElementById("preview-imagem");
+    let imagem = preview?.src || "";
+
+    if (!marca || !modelo || !ano || !preco) {
+        mostrarMensagem("Preencha marca, modelo, ano e preço.", true);
+        return;
+    }
+
+    if (!imagem || imagem === window.location.href) {
+        mostrarMensagem("Selecione uma foto para o veículo.", true);
+        return;
+    }
+
+    if (arquivoImagem) {
+        try {
+            imagem = await comprimirImagem(arquivoImagem);
+        } catch (erro) {
+            mostrarMensagem(erro.message, true);
+            return;
+        }
+    }
+
+    if (imagem.startsWith("data:image/")) {
+        try {
+            imagem = await enviarImagemStorage(imagem);
+        } catch (erro) {
+            mostrarMensagem("Erro ao enviar a foto: " + erro.message, true);
+            return;
+        }
+    }
+
+    const dadosVeiculo = {
+        marca,
+        modelo,
+        ano,
+        ano_modelo: anoModelo || null,
+        preco,
+        quilometragem: Number.isFinite(quilometragem) && quilometragem >= 0
+            ? quilometragem
+            : null,
+        placa: placa || null,
+        portas: portas || null,
+        combustivel: combustivel || null,
+        cor: cor || null,
+        cambio: cambio || null,
+        aceita_troca: aceitaTroca,
+        opcionais,
+        adicionais: adicionais || null,
+        descricao: descricao || null,
+        imagem,
+        user_id: usuarioAtual.id
+    };
+
+    try {
+        let resposta;
+
+        if (id) {
+            resposta = await supabaseClient
+                .from("veiculos")
+                .update(dadosVeiculo)
+                .eq("id", Number(id))
+                .select();
+        } else {
+            resposta = await supabaseClient
+                .from("veiculos")
+                .insert(dadosVeiculo)
+                .select();
+        }
+
+        if (resposta.error) throw resposta.error;
+
+        mostrarMensagem(id ? "Veículo atualizado com sucesso!" : "Veículo cadastrado com sucesso!");
+
+        limparFormulario();
+        await carregarEstoqueOnline();
+    } catch (erro) {
+        console.error("Erro ao salvar veículo:", erro);
+        mostrarMensagem("Não foi possível salvar o veículo: " + erro.message, true);
+    }
+}
+
+async function excluirImagemStorage(url) {
+    if (!url || !url.includes("/storage/v1/object/public/veiculos/")) {
+        return;
+    }
+
+    try {
+        const caminho = url.split("/storage/v1/object/public/veiculos/")[1];
+
+        if (!caminho) return;
+
+        const { error } = await supabaseClient.storage
+            .from("veiculos")
+            .remove([decodeURIComponent(caminho)]);
+
+        if (error) {
+            console.error("Não foi possível excluir a foto:", error);
+        }
+    } catch (erro) {
+        console.error("Erro ao excluir foto do Storage:", erro);
+    }
+}
+
+async function excluirVeiculo(carro) {
+    if (!usuarioAtual || usuarioAtual.id !== ADMIN_ID) {
+        mostrarMensagem("Somente o administrador pode excluir veículos.", true);
+        return;
+    }
+
+    const confirmar = confirm(
+        `Tem certeza que deseja excluir ${carro.marca} ${carro.modelo}?`
+    );
+
+    if (!confirmar) return;
+
+    try {
+        const { error } = await supabaseClient
+            .from("veiculos")
+            .delete()
+            .eq("id", carro.id);
+
+        if (error) throw error;
+
+        await excluirImagemStorage(carro.imagem);
+
+        mostrarMensagem("Veículo excluído com sucesso!");
+        await carregarEstoqueOnline();
+    } catch (erro) {
+        console.error("Erro ao excluir veículo:", erro);
+        mostrarMensagem("Não foi possível excluir o veículo: " + erro.message, true);
+    }
+}
         <div class="detalhe-card">
             <div class="detalhe-foto-container">
                 <img
@@ -678,7 +577,8 @@ function preencherFormulario(carro) {
     document.getElementById("admin-combustivel").value = carro.combustivel || "";
     document.getElementById("admin-cor").value = carro.cor || "";
     document.getElementById("admin-cambio").value = carro.cambio || "";
-    document.getElementById("admin-aceita-troca").checked = carro.aceita_troca === true;
+    document.getElementById("admin-aceita-troca").value =
+        carro.aceita_troca === true ? "true" : "false";
     document.getElementById("admin-adicionais").value = carro.adicionais || "";
 
     const opcionais = Array.isArray(carro.opcionais) ? carro.opcionais : [];
@@ -868,6 +768,10 @@ async function excluirVeiculo(indice) {
 
 async function salvarFormulario(evento) {
     evento.preventDefault();
+        if (!usuarioAtual || usuarioAtual.id !== ADMIN_ID) {
+        mostrarMensagem("Sua sessão administrativa não está ativa. Saia e entre novamente no painel.", true);
+        return;
+    }
 
     const botaoSalvar = document.getElementById("botao-salvar");
 
@@ -888,7 +792,7 @@ async function salvarFormulario(evento) {
     const combustivel = document.getElementById("admin-combustivel").value;
     const cor = document.getElementById("admin-cor").value.trim();
     const cambio = document.getElementById("admin-cambio").value;
-    const aceitaTroca = document.getElementById("admin-aceita-troca").checked;
+    const aceitaTroca = document.getElementById("admin-aceita-troca").value === "true";
     const adicionais = document.getElementById("admin-adicionais").value.trim();
 
     const opcionais = Array.from(
