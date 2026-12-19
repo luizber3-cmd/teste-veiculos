@@ -33,6 +33,7 @@ let supabaseClient = null;
 let usuarioAtual = null;
 let veiculos = [];
 let carregandoEstoque = false;
+let visualizacaoRegistradaId = null;
 
 function carregarEstoqueLocal() {
     try {
@@ -41,6 +42,7 @@ function carregarEstoqueLocal() {
             localStorage.setItem(CHAVE_ESTOQUE, JSON.stringify(veiculosIniciais));
             return [...veiculosIniciais];
         }
+
         const dados = JSON.parse(salvo);
         return Array.isArray(dados) ? dados : [...veiculosIniciais];
     } catch (erro) {
@@ -169,6 +171,7 @@ async function carregarEstoqueOnline() {
 
         veiculos = data || [];
 
+        atualizarContagemMarcas();
         mostrarVeiculos(veiculos);
         carregarDetalhes();
         mostrarEstoqueAdmin();
@@ -183,6 +186,70 @@ async function carregarEstoqueOnline() {
         mostrarMensagem("Erro ao carregar o estoque: " + erro.message, true);
     } finally {
         carregandoEstoque = false;
+    }
+}
+
+function atualizarContagemMarcas() {
+    const seletor = document.getElementById("marca");
+    if (!seletor) return;
+
+    const marcaSelecionada = seletor.value;
+    const total = veiculos.length;
+
+    if (seletor.options.length > 0) {
+        seletor.options[0].textContent = `Todas as marcas (${total})`;
+    }
+
+    for (let i = 1; i < seletor.options.length; i++) {
+        const opcao = seletor.options[i];
+        const marca = opcao.value;
+
+        const quantidade = veiculos.filter(carro =>
+            String(carro.marca || "").trim().toLocaleLowerCase("pt-BR") ===
+            String(marca).trim().toLocaleLowerCase("pt-BR")
+        ).length;
+
+        opcao.textContent = `${marca} (${quantidade})`;
+    }
+
+    seletor.value = marcaSelecionada;
+}
+
+async function registrarVisualizacao(carro) {
+    if (!carro || !supabaseClient) return;
+
+    const id = String(carro.id);
+
+    if (visualizacaoRegistradaId === id) return;
+
+    // A trava é definida antes da chamada para evitar incrementos duplicados.
+    visualizacaoRegistradaId = id;
+
+    try {
+        const { data, error } = await supabaseClient.rpc(
+            "registrar_visualizacao_veiculo",
+            { p_veiculo_id: id }
+        );
+
+        if (error) throw error;
+
+        const total = Array.isArray(data) ? data[0] : data;
+
+        if (total !== null && total !== undefined) {
+            carro.visualizacoes = Number(total);
+        }
+
+        const contador = document.getElementById("visualizacoes-detalhe");
+
+        if (contador) {
+            contador.textContent =
+                `Visualizações: ${Number(carro.visualizacoes) || 0}`;
+        }
+
+        mostrarVeiculos(veiculos);
+        mostrarEstoqueAdmin();
+    } catch (erro) {
+        console.error("Não foi possível registrar a visualização:", erro);
     }
 }
 
@@ -233,6 +300,7 @@ async function migrarEstoqueAntigo() {
                 carro._chaveMigracao = gerarUUID();
                 alterado = true;
             }
+
             return carro;
         });
 
@@ -336,6 +404,7 @@ function mostrarVeiculos(lista) {
         conteudo.innerHTML = `
             <h3>${escaparHTML(carro.marca)} ${escaparHTML(carro.modelo)}</h3>
             <p>Ano: ${Number(carro.ano)}</p>
+            <p class="contador-visualizacoes">Visualizações: ${Number(carro.visualizacoes) || 0}</p>
             <p class="preco">${formatarPreco(carro.preco)}</p>
         `;
 
@@ -371,6 +440,7 @@ function criarLinhaEspecificacao(rotulo, valor) {
 
 function montarEspecificacoes(carro) {
     const quilometragem = Number(carro.quilometragem);
+
     const kmFormatado = Number.isFinite(quilometragem)
         ? `${quilometragem.toLocaleString("pt-BR")} km`
         : "";
@@ -425,11 +495,12 @@ function carregarDetalhes() {
 
     const parametros = new URLSearchParams(window.location.search);
     const idUrl = parametros.get("id");
-    const id = idUrl !== null
-        ? Number(idUrl)
-        : Number(localStorage.getItem("veiculoSelecionado"));
 
-    const carro = veiculos.find(item => Number(item.id) === id);
+    const id = idUrl !== null
+        ? idUrl
+        : localStorage.getItem("veiculoSelecionado");
+
+    const carro = veiculos.find(item => String(item.id) === String(id));
 
     if (!carro) {
         container.innerHTML = "<p>Veículo não encontrado. Volte ao estoque e escolha outro.</p>";
@@ -437,7 +508,8 @@ function carregarDetalhes() {
     }
 
     localStorage.setItem("veiculoSelecionado", String(carro.id));
-        const urlAnuncio = new URL("detalhes.html", window.location.href);
+
+    const urlAnuncio = new URL("detalhes.html", window.location.href);
     urlAnuncio.searchParams.set("id", String(carro.id));
 
     const mensagem = `Olá! Tenho interesse no veículo ${carro.marca} ${carro.modelo}, ano ${carro.ano}, anunciado por ${formatarPreco(carro.preco)}. Gostaria de fazer uma oferta!\n\nVeja o anúncio: ${urlAnuncio.href}`;
@@ -464,6 +536,7 @@ function carregarDetalhes() {
                 <p><strong>Modelo:</strong> ${escaparHTML(carro.modelo)}</p>
                 <p><strong>Ano:</strong> ${Number(carro.ano)}</p>
                 <p class="preco">${formatarPreco(carro.preco)}</p>
+                <p class="contador-visualizacoes" id="visualizacoes-detalhe">Visualizações: ${Number(carro.visualizacoes) || 0}</p>
                 <a href="${linkWhatsApp}" target="_blank" rel="noopener noreferrer" class="botao-whatsapp">
                     Fazer oferta pelo WhatsApp
                 </a>
@@ -487,6 +560,8 @@ function carregarDetalhes() {
     const visualizador = document.getElementById("visualizador-foto");
     const imagemAmpliada = document.getElementById("imagem-ampliada");
     const botaoFechar = document.getElementById("fechar-visualizador");
+
+    registrarVisualizacao(carro);
 
     let nivelZoom = 1;
     let temporizadorClique = null;
@@ -547,6 +622,7 @@ function carregarDetalhes() {
 
     imagemAmpliada.addEventListener("click", evento => {
         clearTimeout(temporizadorClique);
+
         temporizadorClique = setTimeout(() => {
             aproximarRegiao(evento);
             temporizadorClique = null;
@@ -618,6 +694,15 @@ function atualizarPrecos() {
 
     textoMinimo.textContent = formatarPreco(minimo.value);
     textoMaximo.textContent = formatarPreco(maximo.value);
+}
+
+function atualizarAnoMinimo() {
+    const ano = document.getElementById("anoMinimo");
+    const texto = document.getElementById("valorAnoMinimo");
+
+    if (!ano || !texto) return;
+
+    texto.textContent = ano.value;
 }
 
 function mostrarMensagem(texto, erro = false) {
@@ -739,6 +824,7 @@ function mostrarEstoqueAdmin() {
             <div class="admin-veiculo-info">
                 <h3>${escaparHTML(carro.marca)} ${escaparHTML(carro.modelo)}</h3>
                 <p>Ano: ${Number(carro.ano)}</p>
+                <p class="contador-visualizacoes">Visualizações: ${Number(carro.visualizacoes) || 0}</p>
                 <p class="preco">${formatarPreco(carro.preco)}</p>
             </div>
             <div class="admin-veiculo-acoes">
@@ -845,6 +931,7 @@ async function excluirVeiculo(indice) {
 
         veiculos = veiculos.filter(item => String(item.id) !== String(carro.id));
 
+        atualizarContagemMarcas();
         mostrarVeiculos(veiculos);
         carregarDetalhes();
         mostrarEstoqueAdmin();
@@ -875,7 +962,7 @@ async function salvarFormulario(evento) {
     const anoModeloCampo = document.getElementById("admin-ano-modelo").value;
     const anoModelo = anoModeloCampo ? Number(anoModeloCampo) : null;
     const preco = Number(document.getElementById("admin-preco").value);
-        const kmCampo = document.getElementById("admin-quilometragem").value;
+    const kmCampo = document.getElementById("admin-quilometragem").value;
     const quilometragem = kmCampo === "" ? null : Number(kmCampo);
 
     const placa = document.getElementById("admin-placa").value.trim();
@@ -1269,6 +1356,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     const botaoBuscar = document.getElementById("botao-buscar-veiculos");
     const minimo = document.getElementById("precoMinimo");
     const maximo = document.getElementById("precoMaximo");
+    const ano = document.getElementById("anoMinimo");
+    const marca = document.getElementById("marca");
 
     if (botaoBuscar) {
         botaoBuscar.addEventListener("click", buscarVeiculos);
@@ -1288,7 +1377,19 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
     }
 
+    if (ano) {
+        ano.addEventListener("input", () => {
+            atualizarAnoMinimo();
+            buscarVeiculos();
+        });
+    }
+
+    if (marca) {
+        marca.addEventListener("change", buscarVeiculos);
+    }
+
     atualizarPrecos();
+    atualizarAnoMinimo();
 
     const ehAdmin = Boolean(document.getElementById("form-veiculo"));
 
@@ -1317,4 +1418,3 @@ document.addEventListener("DOMContentLoaded", async () => {
         );
     }
 });
-
