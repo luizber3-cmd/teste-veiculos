@@ -155,34 +155,18 @@
                     </div>
 
                     <div class="campo campo-completo">
-                        <label for="admin-arquivo-imagem">Foto do veículo</label>
+                        <label for="admin-arquivos-imagem">Fotos do veículo (até 10 por anúncio)</label>
 
-                        <label for="admin-arquivo-imagem" class="botao botao-foto">
-                            <span>📷 Selecionar foto do computador</span>
+                        <label for="admin-arquivos-imagem" class="botao botao-foto">
+                            <span>📷 Selecionar até 10 fotos do computador</span>
                         </label>
+                        <input type="file" id="admin-arquivos-imagem" accept="image/*" class="input-arquivo" multiple>
+                        <small>Selecione várias fotos de uma vez. Cada imagem deve ter até 10 MB. Ao editar, as fotos já cadastradas serão mantidas e as novas serão adicionadas.</small>
+                        <div id="preview-fotos" class="preview-fotos"><p>Nenhuma foto selecionada.</p></div>
 
-                        <input
-                            type="file"
-                            id="admin-arquivo-imagem"
-                            accept="image/*"
-                            class="input-arquivo"
-                        >
-
-                        <small>Escolha uma foto JPG, PNG ou WEBP. Tamanho máximo: 10 MB.</small>
-
-                        <div class="preview-container">
-                            <img id="preview-imagem" alt="Prévia da foto do veículo" hidden>
-                            <p id="texto-preview">Nenhuma foto selecionada.</p>
-                        </div>
-
-                        <label for="admin-imagem">Ou use o endereço de uma foto na internet</label>
-                        <input
-                            type="url"
-                            id="admin-imagem"
-                            placeholder="https://exemplo.com/foto-do-carro.jpg"
-                        >
-                        <small>Se selecionar uma foto do computador, ela terá prioridade sobre a URL.</small>
-                    </div>
+                        <label for="admin-imagem">Ou informe a URL da foto principal</label>
+                        <input type="url" id="admin-imagem" placeholder="https://exemplo.com/foto-do-carro.jpg">
+                        <small>A URL será usada como foto principal se nenhuma imagem local for selecionada.</small></div>
                 </div>
 
                 <div class="admin-acoes-form">
