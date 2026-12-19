@@ -1610,11 +1610,31 @@ async function verificarSessaoAdmin() {
     }
 }
 
+function atualizarAnoMinimo() {
+    const ano = document.getElementById("anoMinimo");
+    const textoAno = document.getElementById("valorAnoMinimo");
+    if (!ano || !textoAno) return;
+    textoAno.textContent = ano.value;
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
     // Configura os filtros imediatamente, sem esperar o Supabase.
     const botaoBuscar = document.getElementById("botao-buscar-veiculos");
     const minimo = document.getElementById("precoMinimo");
     const maximo = document.getElementById("precoMaximo");
+    const anoMinimo = document.getElementById("anoMinimo");
+
+    if (anoMinimo) {
+        anoMinimo.addEventListener("input", () => {
+            atualizarAnoMinimo();
+            buscarVeiculos();
+        });
+        anoMinimo.addEventListener("change", () => {
+            atualizarAnoMinimo();
+            buscarVeiculos();
+        });
+        atualizarAnoMinimo();
+    }
 
     if (botaoBuscar) {
         botaoBuscar.addEventListener("click", buscarVeiculos);
