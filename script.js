@@ -391,7 +391,7 @@ function montarEspecificacoes(carro) {
     const adicionais = carro.adicionais
         ? `
             <div class="detalhe-adicionais">
-                <h3>Adicionais</h3>
+                <h3>Descrição do veículo</h3>
                 <p>${escaparHTML(carro.adicionais).replace(/\n/g, "<br>")}</p>
             </div>
         `
