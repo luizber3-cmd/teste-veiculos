@@ -649,7 +649,8 @@ function carregarDetalhes() {
     const mensagem = `Olá! Tenho interesse no veículo ${carro.marca} ${carro.modelo}, ano ${carro.ano}, anunciado por ${formatarPreco(carro.preco)}. Gostaria de fazer uma oferta!\n\nVeja o anúncio: ${urlAnuncio.href}`;
 
     const linkWhatsApp = `https://wa.me/${TELEFONE_WHATSAPP}?text=${encodeURIComponent(mensagem)}`;
-    const foto = imagemSegura(carro.imagem);
+    const fotosCarro = (Array.isArray(carro.fotos) && carro.fotos.length ? carro.fotos : [carro.imagem]).map(imagemSegura).filter(Boolean).slice(0, 10);
+    const foto = fotosCarro[0] || imagemSegura(carro.imagem);
 
     container.innerHTML = `
         <div class="detalhe-card">
@@ -663,6 +664,7 @@ function carregarDetalhes() {
                     loading="eager"
                     decoding="async"
                 >
+                ${fotosCarro.length > 1 ? `<div class="controles-galeria"><button type="button" id="foto-anterior" aria-label="Foto anterior">‹</button><span id="contador-fotos">1 / ${fotosCarro.length}</span><button type="button" id="foto-proxima" aria-label="Próxima foto">›</button></div><div class="galeria-miniaturas">${fotosCarro.map((url, i) => `<button type="button" class="miniatura-foto${i === 0 ? " ativa" : ""}" data-indice-foto="${i}" aria-label="Mostrar foto ${i + 1}"><img src="${escaparHTML(url)}" alt="Foto ${i + 1} do veículo" loading="lazy"></button>`).join("")}</div>` : ""}
                 <span class="dica-ampliar-foto">Clique na foto para ampliar</span>
             </div>
 
@@ -699,6 +701,7 @@ function carregarDetalhes() {
 
         <div id="visualizador-foto" class="visualizador-foto" aria-hidden="true">
             <button type="button" class="visualizador-fechar" id="fechar-visualizador" aria-label="Fechar imagem">×</button>
+            ${fotosCarro.length > 1 ? `<button type="button" class="visualizador-nav visualizador-anterior" id="modal-foto-anterior" aria-label="Foto anterior">‹</button><span class="visualizador-contador" id="modal-contador-fotos">1 / ${fotosCarro.length}</span><button type="button" class="visualizador-nav visualizador-proxima" id="modal-foto-proxima" aria-label="Próxima foto">›</button>` : ""}
 
             <div class="visualizador-area">
                 <img id="imagem-ampliada" src="${escaparHTML(foto)}" alt="Foto ampliada do veículo">
@@ -730,6 +733,19 @@ function carregarDetalhes() {
 
     let nivelZoom = 1;
     let temporizadorClique = null;
+    let indiceFotoAtual = 0;
+
+    function trocarFoto(indice) {
+        indiceFotoAtual = (indice + fotosCarro.length) % fotosCarro.length;
+        const urlFoto = fotosCarro[indiceFotoAtual];
+        fotoDetalhe.src = urlFoto;
+        imagemAmpliada.src = urlFoto;
+        nivelZoom = 1;
+        imagemAmpliada.style.transformOrigin = "center center";
+        atualizarZoom();
+        document.querySelectorAll(".miniatura-foto").forEach((miniatura, i) => miniatura.classList.toggle("ativa", i === indiceFotoAtual));
+        ["contador-fotos", "modal-contador-fotos"].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = `${indiceFotoAtual + 1} / ${fotosCarro.length}`; });
+    }
 
     function atualizarZoom() {
         imagemAmpliada.style.transform = `scale(${nivelZoom})`;
@@ -780,6 +796,15 @@ function carregarDetalhes() {
         atualizarZoom();
     }
 
+    document.querySelectorAll(".miniatura-foto").forEach(miniatura => miniatura.addEventListener("click", () => trocarFoto(Number(miniatura.dataset.indiceFoto))));
+    const anterior = document.getElementById("foto-anterior");
+    const proxima = document.getElementById("foto-proxima");
+    const modalAnterior = document.getElementById("modal-foto-anterior");
+    const modalProxima = document.getElementById("modal-foto-proxima");
+    if (anterior) anterior.addEventListener("click", () => trocarFoto(indiceFotoAtual - 1));
+    if (proxima) proxima.addEventListener("click", () => trocarFoto(indiceFotoAtual + 1));
+    if (modalAnterior) modalAnterior.addEventListener("click", () => trocarFoto(indiceFotoAtual - 1));
+    if (modalProxima) modalProxima.addEventListener("click", () => trocarFoto(indiceFotoAtual + 1));
     fotoDetalhe.addEventListener("click", abrirVisualizador);
     fotoDetalhe.setAttribute("tabindex", "0");
     fotoDetalhe.setAttribute("role", "button");
@@ -824,8 +849,10 @@ function carregarDetalhes() {
     });
 
     document.addEventListener("keydown", evento => {
-        if (visualizador.classList.contains("ativo") && evento.key === "Escape") {
-            fecharVisualizador();
+        if (visualizador.classList.contains("ativo")) {
+            if (evento.key === "Escape") fecharVisualizador();
+            if (evento.key === "ArrowLeft") trocarFoto(indiceFotoAtual - 1);
+            if (evento.key === "ArrowRight") trocarFoto(indiceFotoAtual + 1);
         }
     });
 }
@@ -926,26 +953,12 @@ function mostrarMensagem(texto, erro = false) {
         : "mensagem-admin sucesso";
 }
 
-function mostrarPreview(endereco) {
-    const preview = document.getElementById("preview-imagem");
-    const texto = document.getElementById("texto-preview");
-
-    if (!preview || !texto) return;
-
-    if (endereco) {
-        preview.src = endereco;
-        preview.hidden = false;
-        texto.textContent = "Prévia da foto selecionada.";
-
-        preview.onerror = function () {
-            this.hidden = true;
-            texto.textContent = "Não foi possível carregar essa imagem.";
-        };
-    } else {
-        preview.removeAttribute("src");
-        preview.hidden = true;
-        texto.textContent = "Nenhuma foto selecionada.";
-    }
+function mostrarPreviewFotos(fotos) {
+    const container = document.getElementById("preview-fotos");
+    if (!container) return;
+    container.innerHTML = fotos.length
+        ? fotos.slice(0, 10).map((url, i) => `<div class="mini-preview"><img src="${escaparHTML(url)}" alt="Prévia ${i + 1}"><span>Foto ${i + 1}</span></div>`).join("")
+        : "<p>Nenhuma foto selecionada.</p>";
 }
 function limparFormulario() {
     const formulario = document.getElementById("form-veiculo");
@@ -961,7 +974,7 @@ function limparFormulario() {
     const campoOportunidade = document.getElementById("admin-oportunidade");
     if (campoOportunidade) campoOportunidade.checked = false;
 
-    mostrarPreview("");
+    mostrarPreviewFotos([]);
 }
 
 function preencherFormulario(carro) {
@@ -1001,14 +1014,14 @@ function editarVeiculo(indice) {
     preencherFormulario(carro);
 
     const campoImagem = document.getElementById("admin-imagem");
-    const campoArquivo = document.getElementById("admin-arquivo-imagem");
+    const campoArquivo = document.getElementById("admin-arquivos-imagem");
 
     campoArquivo.value = "";
     campoImagem.value = carro.imagem && carro.imagem.startsWith("data:image/")
         ? ""
         : carro.imagem || "";
 
-    mostrarPreview(imagemSegura(carro.imagem));
+    mostrarPreviewFotos((Array.isArray(carro.fotos) && carro.fotos.length ? carro.fotos : [carro.imagem]).map(imagemSegura).filter(Boolean));
 
     document.getElementById("titulo-formulario").textContent = "Editar veículo";
     document.getElementById("botao-salvar").textContent = "Salvar alterações";
@@ -1212,7 +1225,7 @@ async function salvarFormulario(evento) {
     ).map(checkbox => checkbox.value);
 
     const imagemOriginal = document.getElementById("admin-imagem").value.trim();
-    const arquivo = document.getElementById("admin-arquivo-imagem").files[0];
+    const arquivos = Array.from(document.getElementById("admin-arquivos-imagem").files || []);
     const indice = document.getElementById("indice-edicao").value;
 
     if (
@@ -1271,24 +1284,28 @@ async function salvarFormulario(evento) {
     botaoSalvar.textContent = "Salvando...";
 
     try {
-        let imagem = "";
+        const carroAnterior = indice !== "" ? veiculos[Number(indice)] : null;
+        let fotos = Array.isArray(carroAnterior?.fotos) && carroAnterior.fotos.length
+            ? [...carroAnterior.fotos]
+            : carroAnterior?.imagem ? [carroAnterior.imagem] : [];
 
-        if (arquivo) {
-            imagem = await comprimirImagem(arquivo);
-            imagem = await enviarImagemStorage(imagem);
-        } else if (imagemOriginal) {
-            imagem = imagemSegura(imagemOriginal);
-
-            if (!imagem) {
-                throw new Error("Informe uma URL de imagem HTTP ou HTTPS válida.");
-            }
-        } else if (indice !== "" && veiculos[Number(indice)]) {
-            imagem = veiculos[Number(indice)].imagem;
+        for (const arquivo of arquivos) {
+            let foto = await comprimirImagem(arquivo);
+            foto = await enviarImagemStorage(foto);
+            fotos.push(foto);
         }
 
-        if (!imagem) {
-            throw new Error("Selecione uma foto ou informe o endereço de uma imagem.");
+        const imagemOriginal = document.getElementById("admin-imagem").value.trim();
+        if (imagemOriginal && arquivos.length === 0) {
+            const url = imagemSegura(imagemOriginal);
+            if (!url) throw new Error("Informe uma URL de imagem HTTP ou HTTPS válida.");
+            if (fotos.length === 0) fotos.push(url);
+            else fotos[0] = url;
         }
+
+        fotos = [...new Set(fotos.filter(Boolean))].slice(0, 10);
+        if (!fotos.length) throw new Error("Selecione pelo menos uma foto ou informe uma URL de imagem.");
+        const imagem = fotos[0];
 
         const dados = {
             marca,
@@ -1355,28 +1372,22 @@ function configurarFormularioAdmin() {
         formulario.addEventListener("submit", salvarFormulario);
     }
 
-    const campoArquivo = document.getElementById("admin-arquivo-imagem");
+    const campoArquivo = document.getElementById("admin-arquivos-imagem");
     const campoImagem = document.getElementById("admin-imagem");
 
     if (campoArquivo) {
         campoArquivo.addEventListener("change", () => {
-            const arquivo = campoArquivo.files[0];
-            if (!arquivo) return;
-
-            if (!arquivo.type.startsWith("image/") || arquivo.size > 10 * 1024 * 1024) {
-                mostrarMensagem("Selecione uma imagem válida de até 10 MB.", true);
+            const arquivos = Array.from(campoArquivo.files || []);
+            if (arquivos.length > 10 || arquivos.some(arquivo => !arquivo.type.startsWith("image/") || arquivo.size > 10 * 1024 * 1024)) {
+                mostrarMensagem("Selecione no máximo 10 imagens, cada uma com até 10 MB.", true);
                 campoArquivo.value = "";
+                mostrarPreviewFotos([]);
                 return;
             }
+            const container = document.getElementById("preview-fotos");
+            container.innerHTML = arquivos.length ? arquivos.map(arquivo => `<div class="mini-preview"><img src="${URL.createObjectURL(arquivo)}" alt="Prévia"><span>${escaparHTML(arquivo.name)}</span></div>`).join("") : "<p>Nenhuma foto selecionada.</p>";
+            mostrarMensagem(`${arquivos.length} foto(s) selecionada(s).`);
 
-            const leitor = new FileReader();
-
-            leitor.onload = () => {
-                mostrarPreview(leitor.result);
-                mostrarMensagem("Foto selecionada! Agora você pode cadastrar o veículo.");
-            };
-
-            leitor.readAsDataURL(arquivo);
         });
     }
 
