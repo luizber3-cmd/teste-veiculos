@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -131,6 +130,22 @@
             <span class="secao-etiqueta">NOSSAS OPORTUNIDADES</span>
             <h2>Nosso estoque</h2>
             <p>Confira os veículos disponíveis em nossa vitrine.</p>
+        </div>
+
+        <div class="controles-estoque">
+            <button type="button" id="botao-favoritos" class="botao-favoritos">♥ Meus favoritos (0)</button>
+
+            <div class="ordenacao-container">
+                <label for="ordenar-veiculos">Ordenar por</label>
+                <select id="ordenar-veiculos">
+                    <option value="recentes">Mais recentes</option>
+                    <option value="menor-preco">Menor preço</option>
+                    <option value="maior-preco">Maior preço</option>
+                    <option value="ano-novo">Ano mais novo</option>
+                    <option value="ano-antigo">Ano mais antigo</option>
+                    <option value="modelo">Marca e modelo</option>
+                </select>
+            </div>
         </div>
 
         <div id="lista-veiculos" class="lista-veiculos"></div>
