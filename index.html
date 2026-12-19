@@ -4,202 +4,36 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Painel administrativo | TESTE VEÍCULOS</title>
+    <title>Detalhes do veículo | TESTE VEÍCULOS</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+
     <header>
-        <div class="logo">TESTE <span>VEÍCULOS</span></div>
+        <a href="index.html#inicio" class="logo-link">
+            <div class="logo">TESTE <span>VEÍCULOS</span></div>
+        </a>
+
         <nav>
-            <a href="index.html">Ver site</a>
-            <a href="index.html#estoque">Ver estoque</a>
+            <a href="index.html#inicio">Início</a>
+            <a href="index.html#estoque">Estoque</a>
+            <a href="index.html#contato">Contato</a>
         </nav>
     </header>
 
-    <main class="admin-container">
-        <div class="admin-topo">
-            <div>
-                <h1>Painel administrativo</h1>
-                <p>Gerencie os veículos anunciados no seu site.</p>
-            </div>
-            <a href="index.html" class="botao">Voltar ao site</a>
-        </div>
+    <main class="pagina-detalhes">
+        <a href="index.html#estoque" class="voltar">← Voltar para o estoque</a>
 
-        <section class="admin-formulario">
-            <h2 id="titulo-formulario">Cadastrar veículo</h2>
-
-            <form id="form-veiculo">
-                <input type="hidden" id="indice-edicao">
-
-                <div class="admin-grid">
-
-                    <div class="campo">
-                        <label for="admin-marca">Marca</label>
-                        <input type="text" id="admin-marca" placeholder="Ex.: Volkswagen" required>
-                    </div>
-
-                    <div class="campo">
-                        <label for="admin-modelo">Modelo</label>
-                        <input type="text" id="admin-modelo" placeholder="Ex.: Golf GTI" required>
-                    </div>
-
-                    <div class="campo">
-                        <label for="admin-ano">Ano de fabricação</label>
-                        <input type="number" id="admin-ano" min="1900" max="2100" placeholder="2025" required>
-                    </div>
-
-                    <div class="campo">
-                        <label for="admin-ano-modelo">Ano/modelo</label>
-                        <input type="number" id="admin-ano-modelo" min="1900" max="2100" placeholder="2026">
-                    </div>
-
-                    <div class="campo">
-                        <label for="admin-preco">Preço (R$)</label>
-                        <input type="number" id="admin-preco" min="1" step="0.01" placeholder="89900" required>
-                    </div>
-
-                    <div class="campo">
-                        <label for="admin-quilometragem">Quilometragem (km)</label>
-                        <input type="number" id="admin-quilometragem" min="0" placeholder="Ex.: 45000">
-                    </div>
-
-                    <div class="campo">
-                        <label for="admin-placa">Placa</label>
-                        <input type="text" id="admin-placa" placeholder="ABC1D23" maxlength="7">
-                    </div>
-
-                    <div class="campo">
-                        <label for="admin-portas">Número de portas</label>
-                        <select id="admin-portas">
-                            <option value="">Selecione</option>
-                            <option value="2">2 portas</option>
-                            <option value="3">3 portas</option>
-                            <option value="4">4 portas</option>
-                            <option value="5">5 portas</option>
-                        </select>
-                    </div>
-
-                    <div class="campo">
-                        <label for="admin-combustivel">Combustível</label>
-                        <select id="admin-combustivel">
-                            <option value="">Selecione</option>
-                            <option value="Flex">Flex</option>
-                            <option value="Gasolina">Gasolina</option>
-                            <option value="Etanol">Etanol</option>
-                            <option value="Diesel">Diesel</option>
-                            <option value="Elétrico">Elétrico</option>
-                            <option value="Híbrido">Híbrido</option>
-                            <option value="GNV">GNV</option>
-                        </select>
-                    </div>
-
-                    <div class="campo">
-                        <label for="admin-cor">Cor</label>
-                        <input type="text" id="admin-cor" placeholder="Ex.: Preto">
-                    </div>
-
-                    <div class="campo">
-                        <label for="admin-cambio">Câmbio</label>
-                        <select id="admin-cambio">
-                            <option value="">Selecione</option>
-                            <option value="Manual">Manual</option>
-                            <option value="Automático">Automático</option>
-                            <option value="Automatizado">Automatizado</option>
-                            <option value="CVT">CVT</option>
-                            <option value="Automático de dupla embreagem">Automático de dupla embreagem</option>
-                        </select>
-                    </div>
-
-                    <div class="campo">
-                        <label for="admin-aceita-troca">Aceita troca?</label>
-                        <select id="admin-aceita-troca">
-                            <option value="false">Não</option>
-                            <option value="true">Sim</option>
-                        </select>
-                    </div>
-
-                    <div class="campo campo-completo">
-                        <label>Opcionais do veículo</label>
-
-                        <div class="admin-opcionais-grid">
-                            <label><input type="checkbox" class="admin-opcional" value="Ar-condicionado"> Ar-condicionado</label>
-                            <label><input type="checkbox" class="admin-opcional" value="Direção hidráulica"> Direção hidráulica</label>
-                            <label><input type="checkbox" class="admin-opcional" value="Direção elétrica"> Direção elétrica</label>
-                            <label><input type="checkbox" class="admin-opcional" value="Vidros elétricos"> Vidros elétricos</label>
-                            <label><input type="checkbox" class="admin-opcional" value="Travas elétricas"> Travas elétricas</label>
-                            <label><input type="checkbox" class="admin-opcional" value="Alarme"> Alarme</label>
-                            <label><input type="checkbox" class="admin-opcional" value="Airbag"> Airbag</label>
-                            <label><input type="checkbox" class="admin-opcional" value="Freios ABS"> Freios ABS</label>
-                            <label><input type="checkbox" class="admin-opcional" value="Controle de estabilidade"> Controle de estabilidade</label>
-                            <label><input type="checkbox" class="admin-opcional" value="Central multimídia"> Central multimídia</label>
-                            <label><input type="checkbox" class="admin-opcional" value="Bluetooth"> Bluetooth</label>
-                            <label><input type="checkbox" class="admin-opcional" value="Câmera de ré"> Câmera de ré</label>
-                            <label><input type="checkbox" class="admin-opcional" value="Sensor de estacionamento"> Sensor de estacionamento</label>
-                            <label><input type="checkbox" class="admin-opcional" value="Bancos de couro"> Bancos de couro</label>
-                            <label><input type="checkbox" class="admin-opcional" value="Teto solar"> Teto solar</label>
-                            <label><input type="checkbox" class="admin-opcional" value="Rodas de liga leve"> Rodas de liga leve</label>
-                            <label><input type="checkbox" class="admin-opcional" value="Piloto automático"> Piloto automático</label>
-                            <label><input type="checkbox" class="admin-opcional" value="Computador de bordo"> Computador de bordo</label>
-                        </div>
-                    </div>
-
-                    <div class="campo campo-completo">
-                        <label for="admin-adicionais">Adicionais / Observações</label>
-                        <textarea id="admin-adicionais" rows="4" placeholder="Descreva outros detalhes, acessórios ou informações importantes do veículo..."></textarea>
-                    </div>
-
-                    <div class="campo campo-completo">
-                        <label for="admin-arquivo-imagem">Foto do veículo</label>
-
-                        <label for="admin-arquivo-imagem" class="botao botao-foto">
-                            <span>📷 Selecionar foto do computador</span>
-                        </label>
-
-                        <input
-                            type="file"
-                            id="admin-arquivo-imagem"
-                            accept="image/*"
-                            class="input-arquivo"
-                        >
-
-                        <small>Escolha uma foto JPG, PNG ou WEBP. Tamanho máximo: 10 MB.</small>
-
-                        <div class="preview-container">
-                            <img id="preview-imagem" alt="Prévia da foto do veículo" hidden>
-                            <p id="texto-preview">Nenhuma foto selecionada.</p>
-                        </div>
-
-                        <label for="admin-imagem">Ou use o endereço de uma foto na internet</label>
-                        <input
-                            type="url"
-                            id="admin-imagem"
-                            placeholder="https://exemplo.com/foto-do-carro.jpg"
-                        >
-                        <small>Se selecionar uma foto do computador, ela terá prioridade sobre a URL.</small>
-                    </div>
-                </div>
-
-                <div class="admin-acoes-form">
-                    <button type="submit" class="botao" id="botao-salvar">Cadastrar veículo</button>
-                    <button type="button" class="botao botao-cancelar" id="cancelar-edicao" hidden>Cancelar edição</button>
-                </div>
-
-                <p id="mensagem-admin" class="mensagem-admin" aria-live="polite"></p>
-            </form>
-        </section>
-
-        <section class="admin-estoque">
-            <div class="admin-estoque-topo">
-                <h2>Veículos cadastrados</h2>
-                <span id="total-veiculos" class="contador-veiculos">0 veículos</span>
-            </div>
-            <div id="admin-lista-veiculos" class="admin-lista-veiculos"></div>
-        </section>
+        <div id="detalhes-carro"></div>
     </main>
 
     <footer>
-        <h2>TESTE VEÍCULOS</h2>
-        <p class="copyright">Painel administrativo</p>
+        <a href="index.html#inicio" class="logo-link logo-rodape">
+            <div class="logo">TESTE <span>VEÍCULOS</span></div>
+        </a>
+
+        <p>Encontre seu próximo veículo com a gente.</p>
+        <p class="copyright">© 2026 TESTE VEÍCULOS - Todos os direitos reservados.</p>
     </footer>
 
     <script src="script.js"></script>
