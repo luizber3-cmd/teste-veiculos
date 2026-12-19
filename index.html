@@ -42,35 +42,35 @@
 
         <div class="filtros">
 
-            <div class="campo">
+            <div class="campo campo-marca">
                 <label for="marca">Marca</label>
                 <select id="marca">
                     <option value="">Todas as marcas</option>
-                    <option>Volkswagen</option>
-                    <option>Fiat</option>
-                    <option>Chevrolet</option>
-                    <option>BYD</option>
-                    <option>Hyundai</option>
-                    <option>Toyota</option>
-                    <option>Jeep</option>
-                    <option>Honda</option>
-                    <option>Renault</option>
-                    <option>GWM</option>
-                    <option>Caoa Chery</option>
-                    <option>Nissan</option>
-                    <option>Omoda Jaecoo</option>
-                    <option>Geely</option>
-                    <option>Citroën</option>
-                    <option>GAC</option>
-                    <option>BMW</option>
-                    <option>Peugeot</option>
-                    <option>Caoa Changan</option>
-                    <option>Leapmotor</option>
+                    <option value="Volkswagen">Volkswagen (0)</option>
+                    <option value="Fiat">Fiat (0)</option>
+                    <option value="Chevrolet">Chevrolet (0)</option>
+                    <option value="BYD">BYD (0)</option>
+                    <option value="Hyundai">Hyundai (0)</option>
+                    <option value="Toyota">Toyota (0)</option>
+                    <option value="Jeep">Jeep (0)</option>
+                    <option value="Honda">Honda (0)</option>
+                    <option value="Renault">Renault (0)</option>
+                    <option value="GWM">GWM (0)</option>
+                    <option value="Caoa Chery">Caoa Chery (0)</option>
+                    <option value="Nissan">Nissan (0)</option>
+                    <option value="Omoda Jaecoo">Omoda Jaecoo (0)</option>
+                    <option value="Geely">Geely (0)</option>
+                    <option value="Citroën">Citroën (0)</option>
+                    <option value="GAC">GAC (0)</option>
+                    <option value="BMW">BMW (0)</option>
+                    <option value="Peugeot">Peugeot (0)</option>
+                    <option value="Caoa Changan">Caoa Changan (0)</option>
+                    <option value="Leapmotor">Leapmotor (0)</option>
                 </select>
             </div>
 
-            <div class="campo campo-preco">
-                <label>
+            <div class="campo campo-preco campo-preco-minimo">
+                <label for="precoMinimo">
                     Preço mínimo:
                     <strong id="valorMinimo">R$ 0</strong>
                 </label>
@@ -83,26 +83,12 @@
                     step="1000"
                     value="0"
                 >
-
-                <label>
-                    Preço máximo:
-                    <strong id="valorMaximo">R$ 1.000.000</strong>
-                </label>
-
-                <input
-                    type="range"
-                    id="precoMaximo"
-                    min="0"
-                    max="1000000"
-                    step="1000"
-                    value="1000000"
-                >
             </div>
 
             <div class="campo campo-ano">
-                <label>
+                <label for="anoMinimo">
                     Ano mínimo:
-                    <strong id="valorAnoMinimo">2000</strong>
+                    <strong id="valorAnoMinimo">1950</strong>
                 </label>
 
                 <input
@@ -117,7 +103,25 @@
                 <p class="ajuda-filtro">Arraste para selecionar o ano desejado.</p>
             </div>
 
-           <button id="botao-buscar-veiculos" class="botao">BUSCAR VEÍCULOS</button>
+            <div class="campo campo-preco campo-preco-maximo">
+                <label for="precoMaximo">
+                    Preço máximo:
+                    <strong id="valorMaximo">R$ 1.000.000</strong>
+                </label>
+
+                <input
+                    type="range"
+                    id="precoMaximo"
+                    min="0"
+                    max="1000000"
+                    step="1000"
+                    value="1000000"
+                >
+            </div>
+
+            <button id="botao-buscar-veiculos" class="botao">
+                BUSCAR VEÍCULOS
+            </button>
 
         </div>
     </section>
@@ -191,15 +195,6 @@
     </footer>
 
     <script src="script.js"></script>
-
-    <script>
-        const controleAno = document.getElementById("anoMinimo");
-        const textoAno = document.getElementById("valorAnoMinimo");
-
-        controleAno.addEventListener("input", function() {
-            textoAno.textContent = this.value;
-        });
-    </script>
 
 </body>
 </html>
