@@ -180,53 +180,15 @@ nav .link-admin:hover {
 
 .filtros {
     display: grid;
-    grid-template-columns: minmax(220px, 1fr) minmax(260px, 1.15fr) auto;
-    grid-template-rows: auto auto;
-    align-items: start;
-    gap: 22px 28px;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    align-items: end;
+    gap: 22px;
     max-width: 1200px;
     margin: auto;
     padding: 25px;
     background: #222;
     border: 1px solid #333;
     border-radius: 12px;
-}
-
-.campo-marca {
-    grid-column: 1;
-    grid-row: 1;
-}
-
-.campo-ano {
-    grid-column: 1;
-    grid-row: 2;
-}
-
-.campo-preco-minimo {
-    grid-column: 2;
-    grid-row: 1;
-}
-
-.campo-preco-maximo {
-    grid-column: 2;
-    grid-row: 2;
-}
-
-.filtros .campo label {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 5px;
-    min-height: 22px;
-}
-
-#botao-buscar-veiculos {
-    grid-column: 3;
-    grid-row: 1 / span 2;
-    align-self: center;
-    justify-self: center;
-    min-width: 175px;
-    min-height: 48px;
 }
 
 .campo {
@@ -284,23 +246,6 @@ nav .link-admin:hover {
     color: #999;
     font-size: 12px;
     margin-top: -3px;
-}
-
-.contador-visualizacoes {
-    color: #999 !important;
-    font-size: 12px !important;
-    margin: 4px 0 8px !important;
-    letter-spacing: 0.2px;
-}
-
-.informacoes-carro .contador-visualizacoes {
-    color: #aaa !important;
-    font-size: 13px !important;
-    margin: 0 0 18px !important;
-}
-
-.admin-veiculo-info .contador-visualizacoes {
-    margin: 4px 0 !important;
 }
 
 /* =====================================================
@@ -641,9 +586,6 @@ footer p {
 
 /* =====================================================
    VISUALIZADOR DE FOTOS AMPLIADAS
-   Clique para aproximar.
-   Duplo clique para restaurar.
-   Sem botões de zoom.
 ===================================================== */
 
 .visualizador-foto {
@@ -723,13 +665,9 @@ footer p {
     transform: rotate(90deg);
 }
 
-/* Esconde controles antigos de zoom */
-
 .visualizador-controles {
     display: none !important;
 }
-
-/* Dica de utilização */
 
 .visualizador-dica {
     position: absolute;
@@ -945,37 +883,6 @@ footer p {
 ===================================================== */
 
 @media (max-width: 900px) {
-    .filtros {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        grid-template-rows: auto auto auto;
-    }
-
-    .campo-marca {
-        grid-column: 1;
-        grid-row: 1;
-    }
-
-    .campo-ano {
-        grid-column: 1;
-        grid-row: 2;
-    }
-
-    .campo-preco-minimo {
-        grid-column: 2;
-        grid-row: 1;
-    }
-
-    .campo-preco-maximo {
-        grid-column: 2;
-        grid-row: 2;
-    }
-
-    #botao-buscar-veiculos {
-        grid-column: 1 / span 2;
-        grid-row: 3;
-        justify-self: center;
-    }
-
     .localizacao {
         grid-template-columns: 1fr;
     }
@@ -1026,24 +933,7 @@ footer p {
 
     .filtros {
         grid-template-columns: 1fr;
-        grid-template-rows: auto;
-        gap: 18px;
         padding: 20px;
-    }
-
-    .campo-marca,
-    .campo-ano,
-    .campo-preco-minimo,
-    .campo-preco-maximo,
-    #botao-buscar-veiculos {
-        grid-column: 1;
-        grid-row: auto;
-    }
-
-    #botao-buscar-veiculos {
-        width: 100%;
-        justify-self: stretch;
-        margin-top: 4px;
     }
 
     .lista-veiculos {
@@ -1416,5 +1306,241 @@ footer p {
 @media (max-width: 450px) {
     .admin-opcionais-grid {
         grid-template-columns: 1fr;
+    }
+}
+
+/* Ajuste do layout dos filtros */
+@media (min-width: 901px) {
+    .filtros {
+        grid-template-columns: minmax(190px, 0.9fr) minmax(280px, 1.25fr) minmax(170px, 0.75fr);
+        grid-template-rows: auto auto;
+        align-items: start;
+        column-gap: 28px;
+        row-gap: 18px;
+    }
+
+    .campo-marca {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .campo-ano {
+        grid-column: 1;
+        grid-row: 2;
+    }
+
+    .campo-preco-minimo {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .campo-preco-maximo {
+        grid-column: 2;
+        grid-row: 2;
+    }
+
+    #botao-buscar-veiculos {
+        grid-column: 3;
+        grid-row: 1 / span 2;
+        align-self: center;
+        justify-self: stretch;
+        min-height: 50px;
+    }
+
+    .campo-ano > label,
+    .campo-preco-maximo > label {
+        min-height: 22px;
+    }
+}
+
+@media (min-width: 651px) and (max-width: 900px) {
+    .filtros {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: end;
+    }
+
+    .campo-marca {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .campo-preco-minimo {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .campo-ano {
+        grid-column: 1;
+        grid-row: 2;
+    }
+
+    .campo-preco-maximo {
+        grid-column: 2;
+        grid-row: 2;
+    }
+
+    #botao-buscar-veiculos {
+        grid-column: 1 / -1;
+        width: 100%;
+    }
+}
+
+/* =====================================================
+   NOVOS RECURSOS: FAVORITOS, ORDENAÇÃO E OPORTUNIDADES
+===================================================== */
+
+.controles-estoque {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 0 0 24px;
+    flex-wrap: wrap;
+}
+
+.botao-favoritos,
+.botao-favorito-detalhe,
+.botao-compartilhar {
+    border: 1px solid #c9a227;
+    background: #171717;
+    color: #f5f5f5;
+    border-radius: 6px;
+    padding: 11px 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.botao-favoritos:hover,
+.botao-favorito-detalhe:hover,
+.botao-compartilhar:hover {
+    background: #c9a227;
+    color: #111;
+}
+
+.favoritos-filtro-ativo,
+.favorito-ativo {
+    color: #ff6b78 !important;
+    border-color: #ff6b78 !important;
+}
+
+.ordenacao-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.ordenacao-container label {
+    color: #ddd;
+    font-weight: 700;
+}
+
+.ordenacao-container select {
+    min-width: 190px;
+    padding: 10px 12px;
+    border: 1px solid #555;
+    border-radius: 6px;
+    background: #202020;
+    color: #fff;
+}
+
+.card-veiculo {
+    position: relative;
+}
+
+.botao-favorito-card {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 3;
+    width: 42px;
+    height: 42px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(0,0,0,.78);
+    color: #fff;
+    font-size: 25px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.botao-favorito-card.favorito-ativo {
+    color: #ff5868 !important;
+}
+
+.selo-oportunidade {
+    display: inline-block;
+    width: fit-content;
+    margin-bottom: 8px;
+    padding: 5px 9px;
+    border-radius: 4px;
+    background: #c9a227;
+    color: #111;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: .5px;
+}
+
+.selo-detalhe {
+    margin: 8px 0 12px;
+}
+
+.acoes-anuncio {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin: 15px 0;
+}
+
+.botao-favorito-detalhe,
+.botao-compartilhar {
+    font-size: 13px;
+}
+
+.opcao-oportunidade {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #e7c75d;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.opcao-oportunidade input {
+    width: 18px;
+    height: 18px;
+    accent-color: #c9a227;
+}
+
+.admin-veiculo-info p:last-child {
+    color: #e7c75d;
+    font-size: 12px;
+}
+
+.card-veiculo img {
+    object-fit: cover;
+}
+
+@media (max-width: 650px) {
+    .controles-estoque {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .ordenacao-container {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .ordenacao-container select {
+        width: 100%;
+    }
+
+    .acoes-anuncio {
+        flex-direction: column;
+    }
+
+    .acoes-anuncio button {
+        width: 100%;
     }
 }
