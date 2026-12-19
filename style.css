@@ -1096,3 +1096,161 @@ footer p {
         transition: none !important;
     }
 }
+/* =========================================
+   FICHA TÉCNICA DO VEÍCULO
+========================================= */
+
+.detalhe-especificacoes {
+    margin: 30px 0;
+    padding: 25px;
+    background: #171717;
+    border: 1px solid #b89646;
+    border-radius: 12px;
+    color: #fff;
+}
+
+.detalhe-especificacoes h2 {
+    color: #b89646;
+    margin-bottom: 22px;
+}
+
+.especificacoes-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.especificacao-item {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 15px;
+    background: #222;
+    border: 1px solid #383838;
+    border-radius: 8px;
+    min-width: 0;
+}
+
+.especificacao-item span {
+    color: #aaa;
+    font-size: 13px;
+}
+
+.especificacao-item strong {
+    color: #fff;
+    font-size: 16px;
+    overflow-wrap: anywhere;
+}
+
+.detalhe-opcionais,
+.detalhe-adicionais {
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid #444;
+}
+
+.detalhe-opcionais h3,
+.detalhe-adicionais h3 {
+    color: #b89646;
+    margin-bottom: 15px;
+}
+
+.detalhe-opcionais ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    list-style: none;
+    padding: 0;
+}
+
+.detalhe-opcionais li {
+    padding: 10px;
+    background: #222;
+    border-radius: 6px;
+    color: #eee;
+}
+
+.detalhe-opcionais li::before {
+    content: "✓ ";
+    color: #b89646;
+    font-weight: bold;
+}
+
+.detalhe-adicionais p {
+    color: #ddd;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+/* =========================================
+   CAMPOS DE OPCIONAIS DO ADMINISTRADOR
+========================================= */
+
+.admin-opcionais-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.admin-opcionais-grid label,
+.admin-checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 11px;
+    background: #222;
+    border: 1px solid #444;
+    border-radius: 7px;
+    color: #eee;
+    cursor: pointer;
+}
+
+.admin-opcionais-grid input,
+.admin-checkbox-label input {
+    accent-color: #b89646;
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+}
+
+/* =========================================
+   RESPONSIVIDADE
+========================================= */
+
+@media (max-width: 900px) {
+    .especificacoes-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .admin-opcionais-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 500px) {
+    .detalhe-especificacoes {
+        padding: 16px;
+    }
+
+    .especificacoes-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+
+    .especificacao-item {
+        padding: 11px;
+    }
+
+    .especificacao-item strong {
+        font-size: 14px;
+    }
+
+    .detalhe-opcionais ul {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-opcionais-grid {
+        grid-template-columns: 1fr;
+    }
+}
