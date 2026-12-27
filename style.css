@@ -1632,3 +1632,41 @@ footer p {
 @media (prefers-reduced-motion: reduce) {
     .spinner-estoque { animation: none; }
 }
+.botoes-contato {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+}
+
+.botoes-contato .botao {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 320px;
+    min-height: 48px;
+    box-sizing: border-box;
+    text-align: center;
+    margin: 0;
+}
+.botoes-contato {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+}
+
+.botoes-contato .botao {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 320px;
+    min-height: 48px;
+    box-sizing: border-box;
+    text-align: center;
+    margin: 0;
+}
