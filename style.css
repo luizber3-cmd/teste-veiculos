@@ -1544,13 +1544,17 @@ footer p {
         width: 100%;
     }
 }
+
 /* Galeria de até 10 fotos por anúncio */
-.preview-fotos, .galeria-miniaturas {
+
+.preview-fotos,
+.galeria-miniaturas {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
     margin-top: 12px;
 }
+
 .mini-preview {
     width: 115px;
     background: #222;
@@ -1558,12 +1562,14 @@ footer p {
     border-radius: 7px;
     overflow: hidden;
 }
+
 .mini-preview img {
     width: 100%;
     height: 78px;
     object-fit: cover;
     display: block;
 }
+
 .mini-preview span {
     display: block;
     padding: 6px;
@@ -1571,10 +1577,12 @@ footer p {
     font-size: 11px;
     overflow-wrap: anywhere;
 }
+
 .galeria-miniaturas {
     padding: 12px;
     background: #151515;
 }
+
 .miniatura-foto {
     width: 78px;
     height: 60px;
@@ -1585,9 +1593,12 @@ footer p {
     background: #222;
     cursor: pointer;
 }
-.miniatura-foto.ativa, .miniatura-foto:hover {
+
+.miniatura-foto.ativa,
+.miniatura-foto:hover {
     border-color: #c9a227;
 }
+
 .miniatura-foto img {
     width: 100%;
     height: 100%;
@@ -1597,16 +1608,98 @@ footer p {
 }
 
 /* Galeria premium: navegação, contador e controles do lightbox */
-.controles-galeria { display:flex; align-items:center; justify-content:center; gap:18px; padding:12px; background:#151515; color:#f3f3f3; font-weight:700; }
-.controles-galeria button, .visualizador-nav { border:1px solid #c9a227; background:#171717; color:#c9a227; border-radius:50%; width:42px; height:42px; font-size:28px; line-height:1; cursor:pointer; transition:background .2s, transform .2s; }
-.controles-galeria button:hover, .visualizador-nav:hover { background:#c9a227; color:#111; transform:scale(1.06); }
-.visualizador-contador { position:absolute; top:25px; left:50%; transform:translateX(-50%); color:#fff; background:rgba(0,0,0,.65); padding:8px 15px; border-radius:20px; z-index:100001; font-weight:700; }
-.visualizador-nav { position:absolute; top:50%; transform:translateY(-50%); z-index:100001; width:52px; height:52px; font-size:36px; }
-.visualizador-anterior { left:25px; } .visualizador-proxima { right:25px; }
-@media(max-width:600px) { .visualizador-foto { padding:12px; } .visualizador-nav { width:40px; height:40px; font-size:27px; } .visualizador-anterior { left:8px; } .visualizador-proxima { right:8px; } .visualizador-contador { top:16px; } }
+
+.controles-galeria {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    padding: 12px;
+    background: #151515;
+    color: #f3f3f3;
+    font-weight: 700;
+}
+
+.controles-galeria button,
+.visualizador-nav {
+    border: 1px solid #c9a227;
+    background: #171717;
+    color: #c9a227;
+    border-radius: 50%;
+    width: 42px;
+    height: 42px;
+    font-size: 28px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background .2s, transform .2s;
+}
+
+.controles-galeria button:hover,
+.visualizador-nav:hover {
+    background: #c9a227;
+    color: #111;
+    transform: scale(1.06);
+}
+
+.visualizador-contador {
+    position: absolute;
+    top: 25px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #fff;
+    background: rgba(0,0,0,.65);
+    padding: 8px 15px;
+    border-radius: 20px;
+    z-index: 100001;
+    font-weight: 700;
+}
+
+.visualizador-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 100001;
+    width: 52px;
+    height: 52px;
+    font-size: 36px;
+}
+
+.visualizador-anterior {
+    left: 25px;
+}
+
+.visualizador-proxima {
+    right: 25px;
+}
+
+@media (max-width: 600px) {
+    .visualizador-foto {
+        padding: 12px;
+    }
+
+    .visualizador-nav {
+        width: 40px;
+        height: 40px;
+        font-size: 27px;
+    }
+
+    .visualizador-anterior {
+        left: 8px;
+    }
+
+    .visualizador-proxima {
+        right: 8px;
+    }
+
+    .visualizador-contador {
+        top: 16px;
+    }
+}
 
 /* Carregamento do estoque */
-.estoque-loading, .estoque-erro {
+
+.estoque-loading,
+.estoque-erro {
     grid-column: 1 / -1;
     min-height: 220px;
     display: flex;
@@ -1617,7 +1710,11 @@ footer p {
     text-align: center;
     padding: 24px;
 }
-.estoque-loading p { color: #c9a227; }
+
+.estoque-loading p {
+    color: #c9a227;
+}
+
 .spinner-estoque {
     width: 46px;
     height: 46px;
@@ -1626,47 +1723,75 @@ footer p {
     border-radius: 50%;
     animation: girar-estoque 0.8s linear infinite;
 }
+
 @keyframes girar-estoque {
-    to { transform: rotate(360deg); }
+    to {
+        transform: rotate(360deg);
+    }
 }
+
 @media (prefers-reduced-motion: reduce) {
-    .spinner-estoque { animation: none; }
-}
-.botoes-contato {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-    width: 100%;
+    .spinner-estoque {
+        animation: none;
+    }
 }
 
-.botoes-contato .botao {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    max-width: 320px;
-    min-height: 48px;
-    box-sizing: border-box;
-    text-align: center;
-    margin: 0;
-}
-.botoes-contato {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-    width: 100%;
+/* =====================================================
+   BOTÕES DA ÁREA DE CONTATO
+   Mantém Google Maps e WhatsApp empilhados e do mesmo tamanho.
+===================================================== */
+
+.localizacao-conteudo .botoes-contato {
+    display: grid !important;
+    grid-template-columns: minmax(0, 320px) !important;
+    grid-auto-flow: row !important;
+    align-items: stretch !important;
+    justify-content: start !important;
+    gap: 12px !important;
+    width: 100% !important;
+    max-width: 320px !important;
+    margin-top: 5px;
 }
 
-.botoes-contato .botao {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    max-width: 320px;
-    min-height: 48px;
-    box-sizing: border-box;
-    text-align: center;
-    margin: 0;
+.localizacao-conteudo .botoes-contato > a.botao,
+.localizacao-conteudo .botoes-contato > a.botao-rota,
+.localizacao-conteudo .botoes-contato > a.botao-whatsapp {
+    display: flex !important;
+    position: static !important;
+    float: none !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 320px !important;
+    min-height: 50px !important;
+    height: 50px !important;
+    margin: 0 !important;
+    padding: 12px 16px !important;
+    box-sizing: border-box !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    line-height: 1.2 !important;
+}
+
+.localizacao-conteudo .botoes-contato > .botao-whatsapp {
+    background: #25D366;
+    color: #fff;
+}
+
+.localizacao-conteudo .botoes-contato > .botao-whatsapp:hover {
+    background: #1ebe5d;
+}
+
+@media (max-width: 700px) {
+    .localizacao-conteudo .botoes-contato {
+        grid-template-columns: minmax(0, 1fr) !important;
+        max-width: 100% !important;
+    }
+
+    .localizacao-conteudo .botoes-contato > a.botao,
+    .localizacao-conteudo .botoes-contato > a.botao-rota,
+    .localizacao-conteudo .botoes-contato > a.botao-whatsapp {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
 }
