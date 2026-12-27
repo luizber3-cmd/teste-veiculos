@@ -12,6 +12,8 @@ const FOTO_PADRAO = "https://images.unsplash.com/photo-1492144534655-ae79c964c9d
 let supabaseClient = null;
 let usuarioAtual = null;
 let veiculos = [];
+let estoqueDisponivel = false;
+let carregandoEstoque = false;
 let mostrarSomenteFavoritos = false;
 let formularioConfigurado = false;
 
@@ -314,6 +316,23 @@ function atualizarContagemMarcas() {
 }
 
 async function carregarEstoqueOnline() {
+    if (carregandoEstoque) return;
+
+    carregandoEstoque = true;
+    estoqueDisponivel = false;
+    const lista = $("lista-veiculos");
+    const mensagem = $("nenhum-veiculo");
+
+    if (mensagem) mensagem.hidden = true;
+    if (lista) {
+        lista.setAttribute("aria-busy", "true");
+        lista.innerHTML = `
+            <div class="estoque-loading" role="status">
+                <div class="spinner-estoque" aria-hidden="true"></div>
+                <p>Buscando veículos em estoque...</p>
+            </div>`;
+    }
+
     try {
         const { data, error } = await supabaseClient
             .from("veiculos")
@@ -321,8 +340,9 @@ async function carregarEstoqueOnline() {
             .order("id", { ascending: true });
 
         if (error) throw error;
-
         veiculos = data || [];
+        estoqueDisponivel = true;
+        carregandoEstoque = false;
 
         atualizarContagemMarcas();
         atualizarBotaoFavoritos();
@@ -331,17 +351,27 @@ async function carregarEstoqueOnline() {
         mostrarEstoqueAdmin();
     } catch (erro) {
         console.error("Erro ao carregar estoque:", erro);
-
-        const lista = $("lista-veiculos");
+        estoqueDisponivel = false;
+        if (mensagem) mensagem.hidden = true;
         if (lista) {
-            lista.textContent = "Não foi possível carregar o estoque. Atualize a página.";
+            lista.innerHTML = `
+                <div class="estoque-erro" role="alert">
+                    <p>Não foi possível carregar o estoque.</p>
+                    <button type="button" class="botao" id="tentar-novamente">
+                        Tentar novamente
+                    </button>
+                </div>`;
+            $("tentar-novamente")?.addEventListener("click", carregarEstoqueOnline);
         }
-
         mostrarMensagem("Erro ao carregar o estoque: " + erro.message, true);
+    } finally {
+        carregandoEstoque = false;
+        if (lista) lista.setAttribute("aria-busy", "false");
     }
 }
 
 function buscarVeiculos() {
+    if (!estoqueDisponivel || carregandoEstoque) return;
     const marca = normalizarTexto($("marca")?.value);
     const minimo = $("precoMinimo");
     const maximo = $("precoMaximo");
